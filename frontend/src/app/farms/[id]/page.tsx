@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import dynamic from "next/dynamic";
 import MetricsChart from "@/components/MetricsChart";
 import { getApiBase, getErrorMessage , authFetch} from "@/lib/api";
-import { Map, Leaf, Trash2, Edit3, RefreshCw, AlertTriangle, ShieldCheck, ArrowLeft, Medal, Activity, MapPin, Droplets, Thermometer, CloudRain, ShieldAlert, Zap, X } from "lucide-react";
+import { Map, Leaf, Trash2, Edit3, RefreshCw, AlertTriangle, ShieldCheck, ArrowLeft, Medal, Activity, MapPin, Droplets, Thermometer, CloudRain, ShieldAlert, Zap, X, Satellite, Maximize2 } from "lucide-react";
 
 const FarmMap = dynamic(() => import("@/components/FarmMap"), { ssr: false });
 
@@ -47,6 +47,10 @@ export default function FarmDetailPage() {
 
   const [eligibilityData, setEligibilityData] = useState<{ eligible: boolean; risk_probability: number } | null>(null);
   const [showToast, setShowToast] = useState(false);
+
+  const [snapshotVariant, setSnapshotVariant] = useState<"rgb" | "ndvi">("rgb");
+  const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
+  const [snapshotSource, setSnapshotSource] = useState<"sentinel_hub" | "demo" | null>(null);
 
   useEffect(() => {
     getApiBase().then(setResolvedBase);
@@ -119,6 +123,35 @@ export default function FarmDetailPage() {
       clearInterval(interval);
     };
   }, [params.id, router]);
+
+  useEffect(() => {
+    if (!farm?.points?.length) return;
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    (async () => {
+      try {
+        const apiBase = await getApiBase();
+        const res = await authFetch(`${apiBase}/api/farms/${params.id}/satellite-snapshot?variant=${snapshotVariant}`);
+        if (!res.ok) {
+          if (!cancelled) setSnapshotSource(null);
+          return;
+        }
+        const blob = await res.blob();
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setSnapshotUrl(objectUrl);
+        const source = res.headers.get("X-Snapshot-Source") || "demo";
+        setSnapshotSource(source === "sentinel_hub" ? "sentinel_hub" : "demo");
+      } catch (e) {
+        console.error(e);
+        if (!cancelled) setSnapshotSource(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [params.id, snapshotVariant, farm?.points?.length]);
 
   const handleSaveEdit = async () => {
     if (editPoints.length < 4) {
@@ -235,6 +268,14 @@ export default function FarmDetailPage() {
 
   const latestMetric = metrics.length > 0 ? metrics[metrics.length - 1] : null;
   const isHighRisk = latestMetric && parseFloat(latestMetric.risk_probability) >= 0.6;
+
+  const satelliteBounds: [[number, number], [number, number]] | undefined =
+    farm.points.length >= 3
+      ? [
+          [Math.min(...farm.points.map((p) => p[0])), Math.min(...farm.points.map((p) => p[1]))],
+          [Math.max(...farm.points.map((p) => p[0])), Math.max(...farm.points.map((p) => p[1]))],
+        ]
+      : undefined;
 
   return (
     <div className="bg-gradient-to-br from-[#f0f9f4] to-[#e6f4ea] min-h-screen flex flex-col font-sans text-[#1a1c1e] relative overflow-hidden p-4 md:p-8">
@@ -411,7 +452,7 @@ export default function FarmDetailPage() {
                 onClick={() => setIsEditing(true)}
                 title="Click to edit Map"
               >
-                <FarmMap initialPolygon={farm.points} readOnly heightClassName="h-full" />
+                <FarmMap initialPolygon={farm.points} readOnly heightClassName="h-full" defaultSatellite satelliteImageUrl={snapshotUrl} satelliteBounds={satelliteBounds} />
                 <div className="absolute inset-0 bg-[#0f4d32]/0 group-hover:bg-[#0f4d32]/20 transition duration-300 z-[1000] flex items-center justify-center backdrop-blur-[1px] opacity-0 group-hover:opacity-100">
                   <span className="bg-white text-[#00351f] px-5 py-2.5 rounded-xl font-extrabold text-sm shadow-xl transform scale-95 group-hover:scale-100 transition duration-300 flex items-center gap-2 border border-white">
                     <Edit3 className="w-4 h-4 text-[#54de99]" /> Edit Boundary
@@ -474,6 +515,77 @@ export default function FarmDetailPage() {
               <div className="h-[320px] bg-white rounded-2xl p-4 border border-[#e5e7eb] shadow-inner">
                 <MetricsChart metrics={metrics} />
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Satellite View Showcase */}
+          <Card className="md:col-span-3 bg-white/90 backdrop-blur-md border border-white/60 shadow-xl rounded-3xl overflow-hidden ring-1 ring-black/5">
+            <CardHeader className="bg-gradient-to-r from-[#0f4d32] to-[#00351f] border-b border-[#e5e7eb] p-5 text-white">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <CardTitle className="text-lg font-extrabold flex items-center gap-2">
+                  <Satellite className="w-5 h-5 text-[#54de99]" /> Sentinel-2 View of Your Crop Field
+                </CardTitle>
+                <CardDescription className="font-medium text-xs flex items-center gap-2 flex-wrap">
+                  {snapshotSource === null && (
+                    <span className="flex items-center gap-1.5 bg-white/10 border border-white/20 px-3 py-1.5 rounded-lg text-[#b3f0cb] animate-pulse">
+                      <RefreshCw className="w-3 h-3 animate-spin" /> Fetching Sentinel-2 snapshot...
+                    </span>
+                  )}
+                  {snapshotSource === "sentinel_hub" && (
+                    <span className="flex items-center gap-1.5 bg-emerald-400/15 border border-emerald-300/30 px-3 py-1.5 rounded-lg text-emerald-200">
+                      <span className="w-2 h-2 rounded-full bg-[#54de99] animate-pulse"></span> Live Sentinel-2
+                    </span>
+                  )}
+                  {snapshotSource === "demo" && (
+                    <span className="flex items-center gap-1.5 bg-amber-400/15 border border-amber-300/30 px-3 py-1.5 rounded-lg text-amber-200">
+                      Demo snapshot — add Sentinel Hub credentials (SH_CLIENT_ID / SH_CLIENT_SECRET)
+                    </span>
+                  )}
+                  <div className="flex items-center gap-1 bg-black/20 rounded-lg p-1 border border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => { setSnapshotVariant("rgb"); setSnapshotSource(null); }}
+                      className={`text-[11px] font-extrabold px-3 py-1.5 rounded-md transition ${snapshotVariant === "rgb" ? "bg-white/20 text-white shadow" : "text-[#b3f0cb] hover:bg-white/10"}`}
+                    >
+                      True Color
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setSnapshotVariant("ndvi"); setSnapshotSource(null); }}
+                      className={`text-[11px] font-extrabold px-3 py-1.5 rounded-md transition ${snapshotVariant === "ndvi" ? "bg-white/20 text-white shadow" : "text-[#b3f0cb] hover:bg-white/10"}`}
+                    >
+                      NDVI
+                    </button>
+                  </div>
+                  <button
+                    onClick={() => setIsEditing(true)}
+                    className="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5"
+                    title="Open fullscreen satellite map"
+                  >
+                    <Maximize2 className="w-3 h-3" /> Fullscreen
+                  </button>
+                </CardDescription>
+              </div>
+            </CardHeader>
+            <CardContent className="p-5">
+              <div className="h-[380px] w-full rounded-2xl border-2 border-[#e5e7eb] overflow-hidden relative shadow-inner">
+                <FarmMap
+                  initialPolygon={farm.points}
+                  readOnly
+                  heightClassName="h-full"
+                  defaultSatellite
+                  expandedLayerControl
+                  satelliteImageUrl={snapshotUrl}
+                  satelliteBounds={satelliteBounds}
+                />
+                <div className="absolute bottom-3 left-3 z-[1000] bg-[#00351f]/85 text-white backdrop-blur px-3 py-2 rounded-lg text-[11px] font-semibold flex items-center gap-2 border border-white/20 shadow-lg pointer-events-none">
+                  <span className="inline-block w-3 h-3 rounded-sm bg-[#54de99] border border-white/70"></span>
+                  Farm boundary ({farm.area_hectares} ha)
+                </div>
+              </div>
+              <p className="text-[11px] text-[#64748b] font-medium mt-2 flex items-center gap-1.5">
+                <Satellite className="w-3 h-3 text-[#0f4d32]" /> Live Sentinel-2 (L2A) snapshot clipped to your farm boundary. Switch between True Color and NDVI vegetation-health views; Street / Satellite / Terrain base maps via the toggle (top-right).
+              </p>
             </CardContent>
           </Card>
 

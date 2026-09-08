@@ -1,5 +1,6 @@
 from typing import Optional
 from fastapi import FastAPI, Depends, HTTPException, status, APIRouter, Request, UploadFile, File, Form
+from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -468,6 +469,71 @@ def get_metrics(id: int, db: Session = Depends(get_db), current_user: models.Use
     if not db_farm:
         raise HTTPException(status_code=404, detail="Farm not found")
     return db.query(models.FarmMetric).filter(models.FarmMetric.farm_id == id).order_by(models.FarmMetric.captured_at.asc()).all()
+
+
+def _demo_snapshot_png(width: int = 512, height: int = 512) -> bytes:
+    """Dependency-free placeholder 'field' PNG (stdlib zlib + struct) for demo mode."""
+    import zlib
+    import struct
+
+    def _chunk(tag: bytes, data: bytes) -> bytes:
+        return (struct.pack(">I", len(data)) + tag + data
+                + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
+
+    rows = []
+    for y in range(height):
+        row = bytearray([0])
+        for x in range(width):
+            # Farm-field stripe pattern: alternate light/dark green rows, dark border
+            if x < 8 or x >= width - 8 or y < 8 or y >= height - 8:
+                r, g, b = 20, 70, 40
+            else:
+                band = (y // 40) % 2
+                r, g, b = (86 + band * 30, 148 + band * 40, 78 + band * 22)
+                if (x // 26 + y // 26) % 2 == 0:
+                    r, g, b = r + 14, g + 12, b + 8
+            row.extend((r, g, b))
+        rows.append(bytes(row))
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", zlib.compress(b"".join(rows))) + _chunk(b"IEND", b"")
+
+
+@app.get("/api/farms/{id}/satellite-snapshot")
+def get_satellite_snapshot(id: int, variant: str = "rgb", db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
+    db_farm = db.query(models.Farm).filter(models.Farm.id == id, models.Farm.user_id == current_user.id).first()
+    if not db_farm:
+        raise HTTPException(status_code=404, detail="Farm not found")
+
+    variant = variant if variant in ("rgb", "ndvi") else "rgb"
+    today_str = date.today().isoformat()
+
+    cache_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "satellite")
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_path = os.path.join(cache_dir, f"{id}_{today_str}_{variant}.png")
+
+    if os.path.exists(cache_path):
+        with open(cache_path, "rb") as fh:
+            content = fh.read()
+        return Response(content=content, media_type="image/png", headers={"X-Snapshot-Source": "sentinel_hub"})
+
+    from services.sentinel import fetch_satellite_snapshot
+    try:
+        png = fetch_satellite_snapshot(db_farm.boundary_geojson, variant=variant, date_str=today_str)
+    except Exception as e:
+        print(f"Satellite snapshot error: {e}")
+        png = None
+
+    if png:
+        try:
+            with open(cache_path, "wb") as fh:
+                fh.write(png)
+        except Exception as e:
+            print(f"Satellite snapshot cache write error: {e}")
+        return Response(content=png, media_type="image/png", headers={"X-Snapshot-Source": "sentinel_hub"})
+
+    # Demo fallback when Sentinel Hub creds/API unavailable
+    demo_png = _demo_snapshot_png()
+    return Response(content=demo_png, media_type="image/png", headers={"X-Snapshot-Source": "demo"})
 
 @app.post("/claims", response_model=schemas.ClaimResponse)
 def create_claim(claim: schemas.ClaimCreate, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):

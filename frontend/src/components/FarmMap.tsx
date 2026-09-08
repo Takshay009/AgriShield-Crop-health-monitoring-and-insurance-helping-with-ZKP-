@@ -1,15 +1,21 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { MapContainer, TileLayer, Polygon, Marker, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, Polygon, Marker, useMapEvents, LayersControl, ImageOverlay } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+
+const { BaseLayer } = LayersControl;
 
 interface FarmMapProps {
   onPolygonChange?: (points: [number, number][]) => void;
   initialPolygon?: [number, number][];
   readOnly?: boolean;
   heightClassName?: string;
+  defaultSatellite?: boolean;
+  expandedLayerControl?: boolean;
+  satelliteImageUrl?: string | null;
+  satelliteBounds?: [[number, number], [number, number]];
 }
 
 function ClickHandler({ onMapClick }: { onMapClick: (latlng: [number, number]) => void }) {
@@ -37,7 +43,7 @@ const createHandleIcon = (index: number) =>
     iconAnchor: [11, 11],
   });
 
-export default function FarmMap({ onPolygonChange, initialPolygon = [], readOnly = false, heightClassName = "h-[450px]" }: FarmMapProps) {
+export default function FarmMap({ onPolygonChange, initialPolygon = [], readOnly = false, heightClassName = "h-[450px]", defaultSatellite = false, expandedLayerControl = false, satelliteImageUrl = null, satelliteBounds }: FarmMapProps) {
   const [points, setPoints] = useState<[number, number][]>(initialPolygon);
 
   // Default center: India [20.5937, 78.9629], default zoom: 5
@@ -152,10 +158,29 @@ export default function FarmMap({ onPolygonChange, initialPolygon = [], readOnly
         )}
         <MapContainer center={mapCenter} zoom={mapZoom} style={{ height: "450px", width: "100%", minHeight: "450px" }}>
           <MapController center={mapCenter} zoom={mapZoom} />
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+          <LayersControl position="topright" collapsed={!expandedLayerControl}>
+            <BaseLayer checked={!defaultSatellite} name="Street">
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+            </BaseLayer>
+            <BaseLayer checked={defaultSatellite} name="Satellite">
+              <TileLayer
+                attribution='&copy; Esri, Maxar, Earthstar Geographics'
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              />
+            </BaseLayer>
+            <BaseLayer name="Terrain">
+              <TileLayer
+                attribution='&copy; OpenTopoMap Contributors'
+                url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+              />
+            </BaseLayer>
+          </LayersControl>
+          {satelliteImageUrl && satelliteBounds && (
+            <ImageOverlay url={satelliteImageUrl} bounds={satelliteBounds} opacity={1} />
+          )}
           <ClickHandler onMapClick={handleMapClick} />
           {points.map((pt, idx) => (
             <Marker
