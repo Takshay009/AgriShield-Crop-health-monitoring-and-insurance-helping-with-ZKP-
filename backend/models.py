@@ -85,4 +85,6 @@ class Claim(Base):
     is_eligible = Column(Boolean, default=False)
     proof_data = Column(String, nullable=True) # ZK proof JSON
     tx_hash = Column(String, nullable=True) # Blockchain transaction hash
+    amount = Column(String, nullable=True) # Quoted sum insured (INR, numeric as string)
+    payout_amount = Column(String, nullable=True) # Settled payout (INR, numeric as string; set on approve)
     created_at = Column(DateTime, default=datetime.utcnow)

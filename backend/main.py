@@ -48,6 +48,12 @@ def run_migrations():
             print("Migration: Added column preferred_lang to users table")
         except Exception:
             pass
+        for col in ["amount", "payout_amount"]:
+            try:
+                conn.execute(text(f"ALTER TABLE claims ADD COLUMN {col} VARCHAR"))
+                print(f"Migration: Added column {col} to claims table")
+            except Exception:
+                pass
 
 run_migrations()
 
