@@ -13,10 +13,10 @@ import {
   AlertTriangle,
   ShieldCheck,
   Mic,
-  MessageSquare,
   Plus,
   MapPin,
-  ChevronRight
+  ChevronRight,
+  FileCheck
 } from "lucide-react";
 
 interface Farm {
@@ -246,7 +246,7 @@ export default function DashboardPage() {
                 </Link>
               </div>
               
-              <div className="p-6 border-b border-[rgba(192,201,192,0.3)] bg-[#faf8ff]">
+              <div className="p-6 bg-[#faf8ff]">
                 <h4 className="text-xs font-bold tracking-wider text-[#707972] uppercase mb-4">Field Intelligence</h4>
                 <Link href="/dashboard/report-issue" className="group flex gap-4 items-center mb-6">
                   <div className="w-10 h-10 rounded-lg bg-white border border-[#bbcabf] text-[#0f4d32] flex items-center justify-center shrink-0 shadow-sm group-hover:border-[#0f4d32] transition-colors">
@@ -257,13 +257,13 @@ export default function DashboardPage() {
                     <p className="text-xs text-[#404943]">Voice STT & Photo Diagnosis</p>
                   </div>
                 </Link>
-                <Link href="/dashboard/whatsapp-ivr" className="group flex gap-4 items-center">
-                  <div className="w-10 h-10 rounded-lg bg-white border border-[#bbcabf] text-[#006d43] flex items-center justify-center shrink-0 shadow-sm group-hover:border-[#006d43] transition-colors">
-                    <MessageSquare size={18} />
+                <Link href="/claims" className="group flex gap-4 items-center">
+                  <div className="w-10 h-10 rounded-lg bg-white border border-[#bbcabf] text-[#006398] flex items-center justify-center shrink-0 shadow-sm group-hover:border-[#006398] transition-colors">
+                    <FileCheck size={18} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#00351f]">WhatsApp & IVR</h3>
-                    <p className="text-xs text-[#404943]">Indic Voice & SMS Bot</p>
+                    <h3 className="text-sm font-bold text-[#00351f]">ZKP Claim Proofs</h3>
+                    <p className="text-xs text-[#404943]">Eligibility ≥ 60% • Verify & payout</p>
                   </div>
                 </Link>
               </div>

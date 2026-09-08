@@ -118,8 +118,6 @@ export default function AdvisoryPage() {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<AdvisoryData | null>(null);
   const [error, setError] = useState("");
-  const [broadcasting, setBroadcasting] = useState(false);
-  const [broadcastSuccess, setBroadcastSuccess] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -145,7 +143,6 @@ export default function AdvisoryPage() {
     setLoading(true);
     setError("");
     setData(null);
-    setBroadcastSuccess("");
 
     try {
       const res = await authFetch(`${apiBase}/api/advisory/${farmId}`,
@@ -168,32 +165,6 @@ export default function AdvisoryPage() {
     setSelectedFarmId(farmId);
     const apiBase = await getApiBase();
     fetchAdvisoryWithBase(apiBase, farmId);
-  };
-
-  const handleTestBroadcast = async () => {
-    setBroadcasting(true);
-    setBroadcastSuccess("");
-    const apiBase = await getApiBase();
-    try {
-      const res = await authFetch(`${apiBase}/webhooks/sms-inbound`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          From: "+919876543210",
-          Body: "FarmerPulse Test Alert: Weather advisory available for your farm.",
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setBroadcastSuccess(`Alert dispatched via SMS gateway. Reply: ${data.reply?.status || "sent"}`);
-      } else {
-        setBroadcastSuccess("SMS gateway requires Twilio API configuration. Set TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN in backend environment.");
-      }
-    } catch {
-      setBroadcastSuccess("SMS gateway unavailable. Set Twilio credentials in backend environment.");
-    } finally {
-      setBroadcasting(false);
-    }
   };
 
   const weatherAlerts = data?.alerts.filter((a) => a.alert_type !== "fertilization") || [];
@@ -220,36 +191,12 @@ export default function AdvisoryPage() {
               </p>
             </div>
             <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0 self-start lg:self-center">
-              <a
-                href="https://wa.me/14155238886?text=Namaste!%20I%20have%20a%20question%20about%20my%20weather%20and%20fertilizer%20advisory"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/claims"
                 className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-sm hover:shadow rounded-2xl px-4 py-2.5 text-xs font-bold transition-all duration-200 flex items-center gap-2 hover:scale-[1.02]"
               >
-                <span>💬 Ask AI on WhatsApp</span>
-                <span className="text-[10px]">↗</span>
-              </a>
-              {data && (
-                <Button
-                  onClick={handleTestBroadcast}
-                  disabled={broadcasting}
-                  className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white shadow-sm hover:shadow rounded-2xl px-4 py-2.5 text-xs font-bold transition-all duration-200 flex items-center gap-2"
-                >
-                  {broadcasting ? (
-                    <>
-                      <svg className="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      <span>Broadcasting...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>📢 Test SMS/Voice Alert</span>
-                    </>
-                  )}
-                </Button>
-              )}
+                <span>🛡️ Check Claim Eligibility (≥ 60%)</span>
+              </Link>
             </div>
           </div>
 

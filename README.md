@@ -1,6 +1,6 @@
 # 🌱 FarmerPulse
 
-**FarmerPulse** is an AI-powered agricultural protection platform designed to empower farmers with early crop disease diagnosis, climate and water risk advisories, smart crop recommendations, multilingual voice/SMS/WhatsApp AI assistance, and privacy-preserving parametric risk verification with Web3 insurance.
+**FarmerPulse** is a parametric crop insurance platform with AI crop disease diagnosis, climate and water risk advisories, smart crop recommendations, and privacy-preserving ZKP risk verification with Web3 payouts.
 
 ---
 
@@ -9,10 +9,7 @@
 - 🔬 **AI Crop Disease Diagnosis**: Upload crop photos to get instant AI-based disease detection (powered by PyTorch & Groq Vision AI) with multilingual treatment recommendations (English, Hindi, Telugu, Tamil, Marathi).
 - 🌦️ **Climate & Water Risk Advisory Engine**: Automated weather monitoring (OpenWeatherMap & Sentinel Hub API), dry-spell calculation, and timely alerts to protect crops from drought or heat stress.
 - 🌾 **Smart Crop Recommendation**: Data-driven crop suggestions based on GPS location, soil type, soil pH, season, and groundwater depth.
-- 💬 **Multilingual WhatsApp & IVR Assistance**: 
-  - **WhatsApp Bot**: Interactive Q&A powered by Groq LLM (`llama-3.3-70b-versatile`) and photo diagnosis via Twilio.
-  - **IVR Voice & SMS**: Multilingual voice and text alerts powered by Twilio and Bhashini / Speech-to-Text / Text-to-Speech engines.
-- 🔐 **Zero-Knowledge Proof (ZKP) Water Risk Verification**: Uses Circom ZK circuits to prove farm water stress compliance without exposing sensitive raw farm data.
+- 🔐 **Zero-Knowledge Proof (ZKP) Risk Verification**: Circom groth16 circuits prove risk ≥ 60% without exposing raw farm data. Strict verify rejects malformed / fallback proofs.
 - ⛓️ **Decentralized Parametric Insurance & NFTs**: Web3 smart contract integration (Polygon / RSK) for automated claims payout and NFT proof-of-insurance minting.
 
 ---
@@ -24,7 +21,7 @@
 | **Backend Framework** | [FastAPI](https://fastapi.tiangolo.com/) (Python 3.10+) |
 | **Database** | SQLite with [SQLAlchemy](https://www.sqlalchemy.org/) ORM |
 | **AI / Machine Learning** | PyTorch, Groq LLM (`llama-3.3-70b-versatile`, `llama-3.2-90b-vision`), Faster-Whisper, gTTS |
-| **Integrations** | Twilio (SMS / IVR / WhatsApp), Bhashini, OpenWeatherMap, Sentinel Hub API |
+| **Integrations** | OpenWeatherMap, Sentinel Hub API, Bhashini |
 | **Blockchain & ZKP** | Web3.py, Polygon / RSK, Circom ZK Circuits |
 | **Frontend Framework** | [Next.js 16](https://nextjs.org/) (App Router), React 19, TypeScript |
 | **Styling & UI** | Tailwind CSS, Lucide Icons, Leaflet Maps (`react-leaflet`), Chart.js |
@@ -44,14 +41,14 @@ FarmerPulse/
 │   ├── crop_recommendation_service.py # Soil & climate crop recommendation
 │   ├── diagnosis_service.py  # Plant disease detection logic & treatment lookup
 │   ├── database.py           # Database engine & session setup
-│   ├── ivr_service.py        # Twilio IVR voice service
+│   ├── dry_spell_scheduler.py # Advisory log only, feeds insurance eligibility
+│   ├── rsk_escalation_service.py # RSK tickets, DB-only (no SMS push)
 │   ├── main.py               # Main FastAPI server entry point
 │   ├── models.py             # SQLAlchemy database models
 │   ├── nft_service.py        # NFT minting for parametric insurance
+│   ├── services/             # core.py (risk + ZK groth16), blockchain.py (logClaim), sentinel, land_records
 │   ├── requirements.txt      # Python dependencies
-│   ├── sms_service.py        # SMS alert dispatcher
 │   ├── weather_service.py    # Weather forecast fetcher
-│   └── whatsapp_ai_service.py # WhatsApp AI bot with Groq LLM & vision
 ├── frontend/                 # Next.js Frontend Application
 │   ├── public/               # Static assets & icons
 │   ├── src/
@@ -118,21 +115,23 @@ cd FarmerPulse
    cp .env.example .env
    ```
    *Edit `.env` to configure your API keys (optional mock modes available):*
-   ```env
-   # API Keys
-   GROQ_API_KEY=your_groq_api_key
-   TWILIO_ACCOUNT_SID=your_twilio_sid
-   TWILIO_AUTH_TOKEN=your_twilio_token
-   TWILIO_PHONE_NUMBER=+1234567890
-   
-   # Mock Settings for local testing (set to true if keys are not available)
-   USE_MOCK_CLASSIFIER=true
-   USE_MOCK_STT_TTS=true
-   USE_MOCK_ZKP=false
-   USE_MOCK_CHAIN=true
-   
-   JWT_SECRET=YOUR_DEVELOPMENT_SECRET_KEY
-   ```
+    ```env
+    # API Keys
+    GROQ_API_KEY=your_groq_api_key
+    JWT_SECRET=YOUR_DEVELOPMENT_SECRET_KEY
+    FRONTEND_URL=http://localhost:3000
+
+    # Insurance / ZKP / Chain
+    USE_MOCK_ZKP=false
+    USE_MOCK_CHAIN=true
+    RPC_URL=
+    CONTRACT_ADDRESS=
+    PRIVATE_KEY=
+
+    # AI mocks
+    USE_MOCK_CLASSIFIER=true
+    USE_MOCK_STT_TTS=true
+    ```
 
 5. **Run the FastAPI Server**:
    ```bash
@@ -140,6 +139,7 @@ cd FarmerPulse
    ```
    - Server running at: `http://localhost:8000`
    - Interactive API Docs (Swagger UI): `http://localhost:8000/docs`
+   - Insurance flow: `POST /claims` → `POST /claims/{id}/generate-proof` → `POST /claims/{id}/log-blockchain` → `POST /admin/claims/{id}/verify` → `POST /admin/claims/{id}/approve`
 
 ---
 

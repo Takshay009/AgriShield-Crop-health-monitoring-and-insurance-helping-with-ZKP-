@@ -1,7 +1,8 @@
 # FarmerPulse — Code Review (Senior Dev Pass)
 
 Date: 2026-09-08
-Scope: backend/ (FastAPI), `main.py`, `services/`, diagnosis/whatsapp/rsk/nft/scheduler, models/auth.
+Scope: backend/ (FastAPI), `main.py`, `services/`, diagnosis/rsk/nft/scheduler, models/auth.
+Note (2026-09-08 update): messaging deleted — no WhatsApp/OpenWA, no SMS/IVR/Twilio. Focus = insurance + ZKP.
 Tone: lazy senior dev. No praise. Only signal.
 
 ## TL;DR
@@ -21,8 +22,7 @@ Spawns `snarkjs groth16 fullprove` via subprocess, writes temp files into `circu
 ### 4. Triple diagnosis stack — `backend/diagnosis_service.py:162-403`
 Gemini Vision → ResNet18 → hash-based `_mock_classify()` + 150 lines of hardcoded 5-language disease strings + in-memory `LATEST_FARM_DIAGNOSIS` dict lost on restart. Pick one real path. The mock returns fake precision (`0.82 + hash%16/100`), which is dishonest — return fixed low confidence + `needs_escalation=true`.
 
-### 5. WhatsApp "replaces keyword matching" with keyword matching — `backend/whatsapp_ai_service.py:288`
-Docstring claims LLM replacement, then 65-line `if "weather" in prompt / if "urea" in prompt` fallback in 5 languages. Plus unbounded in-memory `_whatsapp_conversations` list and a JSON language file re-read on every message. Require `GROQ_API_KEY`, store language/conversations in DB.
+### 5. [DELETED 2026-09-08] WhatsApp stack removed — `agri_brain.py`, `openwa_service.py`, `sms_service.py`, `ivr_service.py`, `WhatsappMessage` model, all `/webhooks/*-inbound`, `/api/openwa/*`, `/api/messages/log` gone. No keyword fallback left. No in-memory conversation list.
 
 ### 6. SVG renamed to NFT — `backend/nft_service.py:5`
 Writes a gradient SVG to `data/nfts/` and returns `/nfts/xxx.svg`. No mint, no chain, no tokenId. Rename to `badge_svg/` before someone demos this to an insurer.
@@ -37,12 +37,11 @@ All routes inline, only `water_risk` got an APIRouter. Split into `routers/auth.
 
 | Location | Severity | Problem | Fix |
 |---|---|---|---|
-| `services/core.py:143` | bug | `verify_zk_proof` returns `True` on exception/fallback — fails open, claim fraud | Return `False` on error, never mock-verify |
-| `services/blockchain.py:18` | bug | Returns `""` on Web3 failure, looks like logged tx | Return `None` / raise, don't persist empty hash |
+| `services/core.py:143` | fixed 2026-09-08 | `verify_zk_proof` returned `True` on exception/fallback — failed open | Strict check: malformed proof → `False`, `mock_fallback` note → `False`, snarkjs error → `False` |
+| `services/blockchain.py:18` | fixed 2026-09-08 | Returned `""` on Web3 failure, looked like logged tx | Mock `0xmock…` fallback + log line, never persist empty hash |
 | `services/core.py:111` | bug | `USE_MOCK_CHAIN` defined but `log_to_blockchain()` ignores it | Wire flag or delete it |
-| `rsk_escalation_service.py:159` | bug | `user.phone` accessed but `User` model has no `phone` column | Add column or drop SMS loop |
-| `whatsapp_ai_service.py:404` | bug | Photo diagnosis hardcodes `crop_type="Paddy"` | Pass `farm.crop_type` |
-| `whatsapp_ai_service.py:88` | bug | `get_user_language()` re-reads file every message, ignores `_user_languages` cache | Use cache or DB column |
+| `rsk_escalation_service.py:159` | fixed 2026-09-08 | `user.phone` accessed but `User` model has no `phone` column | SMS loop deleted, DB-only resolve + log line |
+| `main.py:approve` | fixed 2026-09-08 | Approve set `approved` with no proof/tx/eligibility check | Requires eligible + proof + tx_hash + valid ZK verify |
 | `main.py:28` | bug | `run_migrations()` swallows all ALTER errors with bare `pass` | Check `PRAGMA table_info` first |
 | `models.py:22` | bug | All numerics (`lat/lng/ndvi/risk`) stored as `String`, `float()` spam everywhere | Migrate to `Float` |
 
@@ -52,7 +51,6 @@ All routes inline, only `water_risk` got an APIRouter. Split into `routers/auth.
 |---|---|---|
 | `main.py:51` | `start_scheduler()` on import + N+1 weather API calls for all farms every 24h | Opt-in cron / worker, not import side-effect |
 | `diagnosis_service.py:25` | `LATEST_FARM_DIAGNOSIS` in-memory, no lock, lost on restart | Persist latest severity on `FarmMetric` |
-| `whatsapp_ai_service.py:41` | Unbounded `_whatsapp_conversations` list grows forever | Cap / persist to DB with TTL |
 | `auth.py:13` | Comment says role `'admin'`, guard checks `insurance_admin` | Unify role names, seed admin via script |
 
 ## Nits / Questions
@@ -67,7 +65,7 @@ All routes inline, only `water_risk` got an APIRouter. Split into `routers/auth.
 1. `circuits/` binaries + snarkjs subprocess → 3-line threshold check.
 2. `pandas/numpy` from water-risk → stdlib.
 3. 20 land-record adapters → 1 dict.
-4. WhatsApp keyword fallback → require Groq or return "offline".
+4. [DONE 2026-09-08] WhatsApp keyword fallback deleted with whole messaging stack.
 5. `torch/whisper/gTTS` from default install → extras.
 6. Split `main.py` → routers. No new features until then.
 

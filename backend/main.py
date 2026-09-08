@@ -43,10 +43,15 @@ def run_migrations():
             except Exception as e:
                 # Column already exists, ignore
                 pass
+        try:
+            conn.execute(text("ALTER TABLE users ADD COLUMN preferred_lang VARCHAR"))
+            print("Migration: Added column preferred_lang to users table")
+        except Exception:
+            pass
 
 run_migrations()
 
-app = FastAPI(title="CropGuard MVP")
+app = FastAPI(title="FarmerPulse Insurance + ZKP")
 app.include_router(water_risk_router)
 start_scheduler()
 
@@ -128,68 +133,20 @@ def post_sensor_data(data: SensorDataRequest, db: Session = Depends(get_db), cur
         "temperature_c": data.temperature_c,
     }
 
-# Phase 2C: Gateway Webhook endpoints
-from sms_service import send_sms, parse_inbound_sms
-from ivr_service import generate_welcome_twiml, generate_menu_response_twiml
-from language_router import detect_language, get_language_name
+# Phase 2C removed: SMS/IVR/WhatsApp gateways deleted. Focus = insurance + ZKP.
 from fastapi.responses import Response, JSONResponse
 
-@app.post("/webhooks/sms-inbound", tags=["Gateway"])
-async def sms_inbound(request: Request):
-    """Handle inbound SMS from Twilio webhook."""
-    form = await request.form()
-    form_dict = dict(form)
-    parsed = parse_inbound_sms(form_dict)
-    
-    # Detect language from message body
-    lang = detect_language(parsed["body"])
-    SUPPORTED_LANGS = {"hi", "te", "mr", "en"}
-    if lang not in SUPPORTED_LANGS:
-        lang = "en"
-    
-    # Load i18n message
-    import json
-    i18n_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "i18n", f"{lang}.json")
-    try:
-        with open(i18n_path, "r", encoding="utf-8") as f:
-            messages = json.load(f)
-    except FileNotFoundError:
-        messages = {"welcome": "Welcome to FarmerPulse!"}
-    
-    # Simple reply with welcome message
-    reply_body = messages.get("welcome", "Welcome to FarmerPulse!")
-    reply = send_sms(parsed["from_number"], reply_body)
-    
+@app.get("/api/insurance/status", tags=["Insurance"])
+def insurance_status():
+    """Insurance + ZKP service status (chain, ZK, thresholds)."""
+    from services.core import USE_MOCK_ZKP, USE_MOCK_CHAIN
     return {
-        "inbound": parsed,
-        "language_detected": lang,
-        "language_name": get_language_name(lang),
-        "reply": reply,
+        "focus": "parametric-insurance-zkp",
+        "eligibility_threshold": 0.6,
+        "zk_mode": "mock" if USE_MOCK_ZKP else "snarkjs-groth16",
+        "chain_mode": "mock" if USE_MOCK_CHAIN else "evm",
+        "claim_flow": ["create", "generate-proof", "log-blockchain", "admin-verify", "approve/reject"],
     }
-
-@app.post("/webhooks/voice-inbound", tags=["Gateway"])
-async def voice_inbound(request: Request):
-    """Handle inbound voice call — returns TwiML for IVR menu."""
-    form = await request.form()
-    form_dict = dict(form)
-    
-    # Default to Hindi for voice
-    language = form_dict.get("language", "hi")
-    twiml = generate_welcome_twiml(language)
-    
-    return Response(content=twiml, media_type="application/xml")
-
-@app.post("/webhooks/voice-menu", tags=["Gateway"])
-async def voice_menu(request: Request):
-    """Handle IVR menu selection."""
-    form = await request.form()
-    form_dict = dict(form)
-    
-    digit = form_dict.get("Digits", "0")
-    language = form_dict.get("language", "hi")
-    twiml = generate_menu_response_twiml(digit, language)
-    
-    return Response(content=twiml, media_type="application/xml")
 
 # Phase 2D: Health Report + Diagnosis + RSK Escalation
 from diagnosis_service import classify_image, extract_symptoms_from_text, get_latest_farm_severity
@@ -586,6 +543,14 @@ def admin_approve_claim(id: int, db: Session = Depends(get_db), current_user: mo
     db_claim = db.query(models.Claim).filter(models.Claim.id == id).first()
     if not db_claim:
         raise HTTPException(status_code=404, detail="Claim not found")
+    if not db_claim.is_eligible:
+        raise HTTPException(status_code=400, detail="Claim ineligible: risk < 0.6")
+    if not db_claim.proof_data:
+        raise HTTPException(status_code=400, detail="Missing ZK proof: run generate-proof first")
+    if not db_claim.tx_hash:
+        raise HTTPException(status_code=400, detail="Missing blockchain log: run log-blockchain first")
+    if not services.verify_zk_proof(db_claim.id, db_claim.proof_data):
+        raise HTTPException(status_code=400, detail="ZK proof invalid")
     db_claim.status = "approved"
     db.commit()
     db.refresh(db_claim)
@@ -606,89 +571,35 @@ def mint_farm_nft(id: int, db: Session = Depends(get_db), current_user: models.U
     db_farm = db.query(models.Farm).filter(models.Farm.id == id, models.Farm.user_id == current_user.id).first()
     if not db_farm:
         raise HTTPException(status_code=404, detail="Farm not found")
-        
+
     latest_metric = db.query(models.FarmMetric).filter(models.FarmMetric.farm_id == id).order_by(models.FarmMetric.captured_at.desc()).first()
     if not latest_metric:
         raise HTTPException(status_code=400, detail="Farm has no metrics to mint NFT")
-        
+
     nft_url = nft_service.generate_farm_nft(
-        farm_id=id, 
-        risk_level=latest_metric.risk_level, 
+        farm_id=id,
+        risk_level=latest_metric.risk_level,
         ndvi=latest_metric.ndvi_avg
     )
-    
+
     db_farm.nft_url = nft_url
     db.commit()
     db.refresh(db_farm)
     return db_farm
 
 
-# ========== Phase 3D: WhatsApp Business Webhook & Message Log ==========
-
-from pydantic import BaseModel
-from fastapi import Response
-import xml.sax.saxutils as saxutils
-from sms_service import get_message_log
-from whatsapp_ai_service import handle_whatsapp_inbound, get_whatsapp_conversations, set_user_language
-
-class WhatsAppSimulateRequest(BaseModel):
-    phone: str = "+919876543210"
-    message: str = ""
-    media_url: Optional[str] = None
-    language: Optional[str] = None
-
-@app.post("/webhooks/whatsapp-inbound")
-def whatsapp_inbound_webhook(
-    From: str = Form("whatsapp:+919876543210"),
-    Body: str = Form(""),
-    NumMedia: int = Form(0),
-    MediaUrl0: Optional[str] = Form(None),
-    MediaContentType0: Optional[str] = Form(None),
-):
-    """
-    Twilio WhatsApp Business inbound webhook.
-    Returns valid TwiML XML for live WhatsApp message delivery.
-    """
-    phone = From.replace("whatsapp:", "")
-    result = handle_whatsapp_inbound(
-        from_number=phone,
-        body=Body,
-        num_media=NumMedia,
-        media_url=MediaUrl0,
-        media_content_type=MediaContentType0
-    )
-    ai_reply = result.get("ai_reply", "Namaste! FarmerPulse AI is ready to help.")
-    escaped_reply = saxutils.escape(ai_reply)
-    twiml_xml = f'<?xml version="1.0" encoding="UTF-8"?><Response><Message>{escaped_reply}</Message></Response>'
-    return Response(content=twiml_xml, media_type="application/xml")
+@app.get("/api/insurance/eligibility/{farm_id}", tags=["Insurance"])
+def insurance_eligibility(farm_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
+    """Parametric eligibility check: latest risk vs 0.6 threshold."""
+    db_farm = db.query(models.Farm).filter(models.Farm.id == farm_id, models.Farm.user_id == current_user.id).first()
+    if not db_farm:
+        raise HTTPException(status_code=404, detail="Farm not found")
+    m = db.query(models.FarmMetric).filter(models.FarmMetric.farm_id == farm_id).order_by(models.FarmMetric.captured_at.desc()).first()
+    if not m:
+        raise HTTPException(status_code=400, detail="No metrics yet")
+    risk = float(m.risk_probability)
+    return {"farm_id": farm_id, "risk_probability": risk, "threshold": 0.6, "eligible": risk >= 0.6, "metric_id": m.id}
 
 
-@app.post("/api/whatsapp/simulate")
-def simulate_whatsapp_message(req: WhatsAppSimulateRequest, current_user: models.User = Depends(auth.get_current_user)):
-    """Interactive sandbox endpoint for testing photo upload diagnosis & Q&A from web UI."""
-    if req.language:
-        set_user_language(req.phone, req.language)
-    return handle_whatsapp_inbound(
-        from_number=req.phone,
-        body=req.message,
-        num_media=1 if req.media_url else 0,
-        media_url=req.media_url
-    )
-
-
-@app.get("/api/whatsapp/conversations")
-def get_wa_conversations(current_user: models.User = Depends(auth.get_current_admin_user)):
-    """Get all WhatsApp conversation messages (admin only)."""
-    return get_whatsapp_conversations()
-
-
-@app.get("/api/messages/log")
-def get_all_messages(current_user: models.User = Depends(auth.get_current_admin_user)):
-    """Get full message log (SMS + WhatsApp, inbound + outbound, admin only)."""
-    sms_logs = get_message_log()
-    wa_logs = get_whatsapp_conversations()
-    combined = sms_logs + [w for w in wa_logs if w not in sms_logs]
-    combined.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
-    return combined
 
 

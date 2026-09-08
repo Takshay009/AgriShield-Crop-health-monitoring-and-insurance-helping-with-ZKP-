@@ -15,7 +15,6 @@ slowapi
 web3
 
 # Optional / Production dependencies for real (non-mocked) services:
-twilio
 apscheduler
 faster-whisper
 gTTS

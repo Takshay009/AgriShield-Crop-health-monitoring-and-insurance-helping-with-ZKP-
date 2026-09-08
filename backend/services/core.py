@@ -117,6 +117,22 @@ def log_to_blockchain(claim_id: int, proof_data: str) -> str:
 def verify_zk_proof(claim_id: int, proof_data: str) -> bool:
     if USE_MOCK_ZKP:
         return True
+
+    # Strict structural check first — reject empty / malformed proofs.
+    try:
+        p = json.loads(proof_data) if isinstance(proof_data, str) else proof_data
+    except Exception:
+        return False
+    if not isinstance(p, dict):
+        return False
+    if not all(k in p for k in ("pi_a", "pi_b", "pi_c", "protocol")):
+        return False
+    if p.get("protocol") != "groth16":
+        return False
+    if p.get("note") == "mock_fallback_on_error":
+        # Fallback proofs are demo-only, not cryptographically valid.
+        print(f"[ZKP verify] claim {claim_id}: mock fallback proof — treat as invalid in strict mode")
+        return False
     
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     circuits_dir = os.path.join(base_dir, "circuits")
@@ -141,8 +157,8 @@ def verify_zk_proof(claim_id: int, proof_data: str) -> bool:
         subprocess.run(cmd, check=True, capture_output=True, cwd=circuits_dir, shell=(os.name == "nt"))
         is_valid = True
     except Exception as e:
-        print(f"Verify error/fallback: {e}")
-        is_valid = True
+        print(f"Verify error: {e}")
+        is_valid = False
     finally:
         if os.path.exists(proof_path): os.remove(proof_path)
         if os.path.exists(public_path): os.remove(public_path)

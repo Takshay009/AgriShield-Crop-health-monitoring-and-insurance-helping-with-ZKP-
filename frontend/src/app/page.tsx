@@ -82,10 +82,10 @@ export default function LandingPage() {
           {/* Actions */}
           <div className="flex items-center gap-3">
             <Link
-              href="/dashboard/whatsapp-ivr"
+              href="/claims"
               className="hidden sm:inline-flex text-sm font-semibold bg-transparent border border-[#bbcabf] text-[#3c4a42] px-4 py-2 rounded-lg hover:bg-[#eaedff] transition-colors"
             >
-              Try WhatsApp Sandbox
+              View Insurance Claims
             </Link>
             <Link
               href="/login"
@@ -121,10 +121,10 @@ export default function LandingPage() {
               <span className="text-xl">→</span>
             </Link>
             <Link
-              href="/dashboard/whatsapp-ivr"
+              href="/claims"
               className="w-full sm:w-auto text-base font-semibold bg-white border border-[#bbcabf] text-[#131b2e] px-8 py-4 rounded-xl shadow-sm hover:bg-[#eaedff] transition-all flex items-center justify-center gap-2"
             >
-              Open WhatsApp AI Sandbox (1800-AGRI-SHIELD)
+              Track ZKP Claims & Payouts
             </Link>
           </div>
         </section>
@@ -219,25 +219,25 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Card 4: WhatsApp AI Sandbox */}
+            {/* Card 4: Insurance + ZKP */}
             <div
-              id="whatsapp"
+              id="insurance"
               className="bento-card md:col-span-7 p-6 md:p-8 flex flex-col md:flex-row justify-between items-center bg-gradient-to-r from-[#eaedff] to-[#f2f3ff]"
             >
               <div className="max-w-sm space-y-4 mb-8 md:mb-0">
                 <span className="text-xs font-bold text-[#006c49] uppercase tracking-wider font-mono">
-                  Accessibility
+                  Parametric Insurance
                 </span>
                 <h3 className="text-2xl font-bold font-heading text-[#131b2e]">
-                  WhatsApp AI Sandbox
+                  ZKP Claims & Auto Payouts
                 </h3>
                 <p className="text-base text-[#3c4a42] leading-relaxed">
-                  Command center in your pocket. Query yields, report damage, and receive advisory in native dialects.
+                  Risk ≥ 60% triggers claim. Groth16 proof hides farm data, on-chain log proves eligibility, admin verifies before payout.
                 </p>
                 <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-[#bbcabf]/30 mt-4">
-                  <span className="text-[#10b981] font-bold">📞</span>
+                  <span className="text-[#10b981] font-bold">🛡️</span>
                   <span className="text-sm font-bold text-[#131b2e]">
-                    1800-AGRI-SHIELD
+                    create → prove → log → verify → approve
                   </span>
                 </div>
               </div>

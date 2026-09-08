@@ -9,13 +9,15 @@ CONTRACT_ADDRESS = os.getenv("CONTRACT_ADDRESS")
 def log_to_blockchain(claim_id: int, proof_data: str) -> str:
     if not RPC_URL or not PRIVATE_KEY or not CONTRACT_ADDRESS or PRIVATE_KEY == "your_wallet_private_key":
         import uuid
+        print(f"[chain] no EVM config — mock tx for claim {claim_id}")
         return f"0xmock{uuid.uuid4().hex}"
         
     try:
         w3 = Web3(Web3.HTTPProvider(RPC_URL))
         if not w3.is_connected():
-            print("Web3 connection failed")
-            return ""
+            print("Web3 connection failed — mock tx fallback")
+            import uuid as _uuid
+            return f"0xmock{_uuid.uuid4().hex}"
 
         account = w3.eth.account.from_key(PRIVATE_KEY)
         

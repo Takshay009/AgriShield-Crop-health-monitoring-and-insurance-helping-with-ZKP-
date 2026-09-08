@@ -4,7 +4,6 @@ from datetime import datetime
 from typing import Optional
 from database import SessionLocal
 import models
-from sms_service import send_sms
 
 ESCALATION_THRESHOLD = 0.7
 
@@ -151,17 +150,9 @@ def respond_to_ticket(ticket_id: str, response: str, expert_name: str = "RSK Exp
         ticket.resolved_at = datetime.utcnow()
         db.commit()
 
-        # Closed-Loop SMS Notification
-        try:
-            farm = db.query(models.Farm).filter(models.Farm.id == ticket.farm_id).first()
-            if farm:
-                user = db.query(models.User).filter(models.User.id == farm.user_id).first()
-                if user and user.phone:
-                    msg = f"FarmerPulse RSK Update: Expert {expert_name} reviewed your crop issue #{ticket_id}. Advice: {response}. Apply recommended treatment immediately."
-                    print(f"[RSK Closed-Loop Push] Sending SMS to {user.phone}: {msg}")
-                    send_sms(user.phone, msg)
-        except Exception as e:
-            print(f"[RSK SMS Error] Failed to send closed-loop SMS: {e}")
+        # Closed-loop: no SMS/WhatsApp push. Expert response stored in DB.
+        # Frontend polls /api/rsk/all or claim detail for updates.
+        print(f"[RSK Resolved] ticket {ticket_id} by {expert_name}")
 
         return _ticket_to_dict(ticket)
     except Exception as e:

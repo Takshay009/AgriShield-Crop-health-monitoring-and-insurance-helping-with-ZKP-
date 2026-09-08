@@ -11,6 +11,7 @@ class User(Base):
     email = Column(String, unique=True, index=True)
     password_hash = Column(String)
     role = Column(String, default="farmer") # 'farmer' | 'admin'
+    preferred_lang = Column(String, default="hi") # 'hi' | 'te' | 'mr' | 'ta' | 'en'
     created_at = Column(DateTime, default=datetime.utcnow)
 
 class Farm(Base):

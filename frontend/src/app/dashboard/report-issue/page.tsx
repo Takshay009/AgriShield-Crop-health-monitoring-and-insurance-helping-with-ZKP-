@@ -394,15 +394,13 @@ export default function ReportIssuePage() {
               {t.portalSub}
             </p>
           </div>
-          <a
-            href="https://wa.me/14155238886?text=Namaste!%20I%20want%20to%20send%20a%20photo%20of%20my%20crop%20for%20AI%20diagnosis"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/claims"
             className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-lg rounded-full px-8 py-4 text-lg font-bold transition-all duration-300 flex items-center gap-2 self-start md:self-auto hover:scale-105"
           >
-            <span>💬 Send Photo on WhatsApp</span>
-            <span>↗</span>
-          </a>
+            <span>🛡️ Check Insurance Eligibility</span>
+            <span>→</span>
+          </Link>
         </div>
 
         {/* Input Form */}
