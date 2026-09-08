@@ -10,9 +10,9 @@ ESCALATION_THRESHOLD = 0.7
 
 def should_escalate(confidence: float, severity: str) -> bool:
     """Determine if a diagnosis needs RSK escalation."""
-    if confidence < ESCALATION_THRESHOLD:
+    if severity == "high":
         return True
-    if severity == "high" and confidence < 0.85:
+    if confidence < ESCALATION_THRESHOLD:
         return True
     return False
 

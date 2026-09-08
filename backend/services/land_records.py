@@ -486,47 +486,33 @@ class HaryanaAdapter(LandRecordAdapter):
         )
 
 
-# Remaining states – no demo records, direct graceful fallback
+# Remaining states – no demo records, single generic fallback (mock data only
+# lives in the 10 DEMO_RECORDS adapters above).
+_UNAVAILABLE_MESSAGES = {
+    "bihar": "Bihar Bihar Bhumi integration requires official registry credentials. Please use Manual Entry.",
+    "odisha": "Odisha Bhulekh integration requires Department of Revenue authorization. Please use Manual Entry.",
+    "telangana": "Telangana Dharani integration requires state API keys. Please use Manual Entry.",
+    "andhra pradesh": "Andhra Pradesh Mee Bhoomi integration requires state gateway authentication. Please use Manual Entry.",
+    "kerala": "Kerala e-Rekha integration requires authentication credentials. Please use Manual Entry.",
+    "chhattisgarh": "Chhattisgarh Bhuiyan integration requires NIC CG API keys. Please use Manual Entry.",
+    "jharkhand": "Jharkhand Jharbhoomi integration requires NIC JH state credentials. Please use Manual Entry.",
+    "uttarakhand": "Uttarakhand Bhulekh integration requires NIC UK API permissions. Please use Manual Entry.",
+    "himachal pradesh": "Himachal Pradesh HimBhoomi integration requires revenue department access. Please use Manual Entry.",
+    "assam": "Assam Dharitree integration requires NIC Assam API gateway credentials. Please use Manual Entry.",
+}
 
-class BiharAdapter(LandRecordAdapter):
-    def _unavailable_message(self):
-        return "Bihar Bihar Bhumi integration requires official registry credentials. Please use Manual Entry."
 
-class OdishaAdapter(LandRecordAdapter):
-    def _unavailable_message(self):
-        return "Odisha Bhulekh integration requires Department of Revenue authorization. Please use Manual Entry."
+class GenericUnavailableAdapter(LandRecordAdapter):
+    """Fallback for states with no demo records."""
 
-class TelanganaAdapter(LandRecordAdapter):
-    def _unavailable_message(self):
-        return "Telangana Dharani integration requires state API keys. Please use Manual Entry."
+    def __init__(self, state_key: str = ""):
+        self._state_key = state_key
 
-class AndhraPradeshAdapter(LandRecordAdapter):
     def _unavailable_message(self):
-        return "Andhra Pradesh Mee Bhoomi integration requires state gateway authentication. Please use Manual Entry."
-
-class KeralaAdapter(LandRecordAdapter):
-    def _unavailable_message(self):
-        return "Kerala e-Rekha integration requires authentication credentials. Please use Manual Entry."
-
-class ChhattisgarhAdapter(LandRecordAdapter):
-    def _unavailable_message(self):
-        return "Chhattisgarh Bhuiyan integration requires NIC CG API keys. Please use Manual Entry."
-
-class JharkhandAdapter(LandRecordAdapter):
-    def _unavailable_message(self):
-        return "Jharkhand Jharbhoomi integration requires NIC JH state credentials. Please use Manual Entry."
-
-class UttarakhandAdapter(LandRecordAdapter):
-    def _unavailable_message(self):
-        return "Uttarakhand Bhulekh integration requires NIC UK API permissions. Please use Manual Entry."
-
-class HimachalPradeshAdapter(LandRecordAdapter):
-    def _unavailable_message(self):
-        return "Himachal Pradesh HimBhoomi integration requires revenue department access. Please use Manual Entry."
-
-class AssamAdapter(LandRecordAdapter):
-    def _unavailable_message(self):
-        return "Assam Dharitree integration requires NIC Assam API gateway credentials. Please use Manual Entry."
+        return _UNAVAILABLE_MESSAGES.get(
+            self._state_key,
+            "Official government API requires authorised credentials and/or CAPTCHA. Please use Manual Entry.",
+        )
 
 
 # ==========================================================================
@@ -540,21 +526,22 @@ ADAPTER_REGISTRY: Dict[str, Any] = {
     "rajasthan": RajasthanAdapter,
     "uttar pradesh": UttarPradeshAdapter,
     "madhya pradesh": MadhyaPradeshAdapter,
-    "bihar": BiharAdapter,
-    "odisha": OdishaAdapter,
-    "telangana": TelanganaAdapter,
-    "andhra pradesh": AndhraPradeshAdapter,
     "tamil nadu": TamilNaduAdapter,
-    "kerala": KeralaAdapter,
     "punjab": PunjabAdapter,
     "haryana": HaryanaAdapter,
     "west bengal": WestBengalAdapter,
-    "chhattisgarh": ChhattisgarhAdapter,
-    "jharkhand": JharkhandAdapter,
-    "uttarakhand": UttarakhandAdapter,
-    "himachal pradesh": HimachalPradeshAdapter,
-    "assam": AssamAdapter,
 }
+# Backwards-compat aliases (deprecated): all resolve to generic fallback.
+BiharAdapter = GenericUnavailableAdapter
+OdishaAdapter = GenericUnavailableAdapter
+TelanganaAdapter = GenericUnavailableAdapter
+AndhraPradeshAdapter = GenericUnavailableAdapter
+KeralaAdapter = GenericUnavailableAdapter
+ChhattisgarhAdapter = GenericUnavailableAdapter
+JharkhandAdapter = GenericUnavailableAdapter
+UttarakhandAdapter = GenericUnavailableAdapter
+HimachalPradeshAdapter = GenericUnavailableAdapter
+AssamAdapter = GenericUnavailableAdapter
 
 
 class LandRecordService:
@@ -562,9 +549,11 @@ class LandRecordService:
     def get_adapter(state: str) -> LandRecordAdapter:
         state_key = state.lower().strip()
         adapter_cls = ADAPTER_REGISTRY.get(state_key)
-        if not adapter_cls:
-            raise ValueError(f"No land record adapter configured for state: '{state}'")
-        return adapter_cls()
+        if adapter_cls:
+            return adapter_cls()
+        if state_key in _UNAVAILABLE_MESSAGES:
+            return GenericUnavailableAdapter(state_key)
+        raise ValueError(f"No land record adapter configured for state: '{state}'")
 
     @staticmethod
     def lookup(state: str, survey_number: Optional[str] = None, ulpin: Optional[str] = None) -> Dict[str, Any]:

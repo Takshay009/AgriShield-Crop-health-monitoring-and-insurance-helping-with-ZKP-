@@ -46,6 +46,8 @@ interface Farm {
 
 export default function ClaimsPage() {
   const router = useRouter();
+  const [farmFilter, setFarmFilter] = useState<string | null>(null);
+  useEffect(() => { try { const q = new URLSearchParams(window.location.search); setFarmFilter(q.get("farm")); } catch { /* noop */ } }, []);
   const [claims, setClaims] = useState<Claim[]>([]);
   const [farms, setFarms] = useState<Farm[]>([]);
   const [loading, setLoading] = useState(true);
@@ -209,8 +211,15 @@ export default function ClaimsPage() {
                 </p>
               </div>
             ) : (
+              <>
+              {farmFilter && (
+                <div className="mb-4 flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-emerald-900">
+                  <span>Filtered by Farm #{farmFilter}</span>
+                  <button onClick={() => router.push("/claims")} className="hover:underline">Clear filter ✕</button>
+                </div>
+              )}
               <div className="grid gap-4">
-                {claims.map((claim) => {
+                {claims.filter((c) => !farmFilter || String(c.farm_id) === String(farmFilter)).map((claim) => {
                   const isApproved = claim.status === "approved";
                   const isRejected = claim.status === "rejected";
                   const riskNum = claim.risk_probability ? Math.round(Number(claim.risk_probability) * 100) : null;
@@ -295,6 +304,7 @@ export default function ClaimsPage() {
                   );
                 })}
               </div>
+              </>
             )}
           </CardContent>
         </Card>

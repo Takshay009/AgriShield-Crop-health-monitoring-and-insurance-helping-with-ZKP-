@@ -26,8 +26,32 @@ LATEST_FARM_DIAGNOSIS: dict[int, dict] = {}
 
 
 def get_latest_farm_severity(farm_id: int) -> str:
-    """Return latest recorded disease severity for a farm."""
-    return LATEST_FARM_DIAGNOSIS.get(farm_id, {}).get("severity", "none")
+    """Return latest recorded disease severity for a farm.
+
+    In-memory first (fast path), DB fallback via latest escalation ticket
+    so severity survives restarts.
+    """
+    cached = LATEST_FARM_DIAGNOSIS.get(farm_id, {}).get("severity")
+    if cached:
+        return cached
+    try:
+        from database import SessionLocal
+        import models as _models
+        db = SessionLocal()
+        try:
+            ticket = (
+                db.query(_models.EscalationTicket)
+                .filter(_models.EscalationTicket.farm_id == farm_id)
+                .order_by(_models.EscalationTicket.created_at.desc())
+                .first()
+            )
+            if ticket and ticket.severity:
+                return ticket.severity
+        finally:
+            db.close()
+    except Exception:
+        pass
+    return "none"
 
 DISEASE_CATEGORIES = [
     {"name": "Healthy", "severity": "none", "treatment": "No treatment needed. Crop is healthy."},
@@ -383,18 +407,17 @@ def _mock_classify(
     disease_entry = crop_db.get(cat, crop_db["spots"])
     lang_entry = disease_entry.get(language, disease_entry.get("en", disease_entry.get("hi")))
 
-    # Generate realistic confidence based on crop and category
-    seed_str = f"{crop_type}_{cat}_{image_path}"
-    seed = int(hashlib.sha256(seed_str.encode()).hexdigest(), 16)
-    confidence = 0.82 + (seed % 16) / 100.0  # 0.82 - 0.97
+    # Mock path (USE_MOCK_CLASSIFIER=true): honest low confidence so every
+    # mock result escalates for human review. No fake precision.
+    confidence = 0.5
 
     res = {
         "disease_name": lang_entry["name"],
         "confidence": round(confidence, 3),
         "severity": disease_entry["severity"],
         "treatment": lang_entry["treatment"],
-        "needs_escalation": confidence < 0.85 or disease_entry["severity"] in ["high", "medium"],
-        "model_used": "dynamic_crop_nlp_resnet",
+        "needs_escalation": True,
+        "model_used": "mock_classifier (USE_MOCK_CLASSIFIER=true)",
         "classified_at": datetime.utcnow().isoformat(),
         "crop_type": crop_type,
     }

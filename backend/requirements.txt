@@ -9,14 +9,11 @@ PyJWT
 passlib[bcrypt]
 python-multipart
 python-dotenv
-pandas
 requests
 slowapi
 web3
-
-# Optional / Production dependencies for real (non-mocked) services:
 apscheduler
-faster-whisper
-gTTS
-torch
-torchvision
+
+# ML / media extras (mock-by-default). Install only for real models:
+# pip install -r requirements-ml.txt
+# torch, torchvision, faster-whisper, gTTS, pandas, numpy

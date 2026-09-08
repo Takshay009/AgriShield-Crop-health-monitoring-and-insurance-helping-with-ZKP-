@@ -308,6 +308,10 @@ export default function ClaimDetailPage() {
                       <p className="text-[#365342] text-[11px] leading-relaxed">
                         Proves eligibility cryptographically without exposing the farm&apos;s raw moisture, temperature, or exact sensor readings to third parties.
                       </p>
+                      <p className="text-[10px] text-emerald-700 font-mono">
+                        Proof generated: {(() => { try { const p = JSON.parse(claim.proof_data); return p.generated_at ? new Date(p.generated_at).toLocaleString() : new Date(claim.created_at).toLocaleString() + " (claim filed)"; } catch { return new Date(claim.created_at).toLocaleString(); } })()}
+                        {(() => { try { const p = JSON.parse(claim.proof_data); return p.mock ? " • mock (dev)" : ""; } catch { return ""; } })()}
+                      </p>
                     </div>
 
                     <pre className="p-3 bg-[#0a1a12] text-[#54de99] rounded-xl text-[11px] font-mono overflow-x-auto max-h-36 border border-emerald-950/40 shadow-inner">

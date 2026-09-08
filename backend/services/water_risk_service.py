@@ -1,13 +1,11 @@
 """
 Water Risk Score Engine — Phase 3F
 Stateless calculation engine for multi-factor water stress risk scoring.
-Uses pandas / numpy vectorized operations for high-performance risk evaluation
-across multi-day weather series and spatial telemetry.
+Stdlib-only (mock-friendly): identical math to the old pandas/numpy version,
+no heavy deps in the default install.
 """
 import math
 from typing import Optional
-import pandas as pd
-import numpy as np
 
 # --- Crop Water Requirement Database (mm/day during peak growth) ---
 CROP_WATER_NEEDS: dict[str, dict] = {
@@ -41,31 +39,36 @@ def compute_water_risk_vectorized(
     ndvi: Optional[float] = None,
 ) -> dict:
     """
-    Compute water risk using pandas/numpy vectorized calculations over time series data.
-    Fast evaluation suitable for Gov APIs & large spatial datasets.
+    Compute water risk with stdlib-only math over time series data.
+    Same factors/weights as before; weights sum to 1.0.
     """
     crop = CROP_WATER_NEEDS.get(crop_type.lower().replace(" ", "_"), DEFAULT_CROP)
     daily_need = crop["daily_mm"]
     drought_tol = crop["drought_tolerance"]
     waterlog_tol = crop["waterlog_tolerance"]
 
-    # Convert to pandas Series / numpy arrays for fast vectorized math
-    s_rain = pd.Series(rainfall_series_mm, dtype=np.float64)
-    s_temp = pd.Series(temp_series_c, dtype=np.float64)
-    s_hum = pd.Series(humidity_series_pct, dtype=np.float64)
+    rain = [float(x) for x in (rainfall_series_mm or [])]
+    temp = [float(x) for x in (temp_series_c or [])]
+    hum = [float(x) for x in (humidity_series_pct or [])]
 
-    days_count = len(s_rain)
+    days_count = len(rain)
     if days_count == 0:
-        s_rain = pd.Series([0.0] * 7, dtype=np.float64)
-        s_temp = pd.Series([28.0] * 7, dtype=np.float64)
-        s_hum = pd.Series([50.0] * 7, dtype=np.float64)
+        rain = [0.0] * 7
+        temp = [28.0] * 7
+        hum = [50.0] * 7
         days_count = 7
+    # Align series lengths defensively
+    if len(temp) < days_count:
+        temp = temp + [temp[-1] if temp else 28.0] * (days_count - len(temp))
+    if len(hum) < days_count:
+        hum = hum + [hum[-1] if hum else 50.0] * (days_count - len(hum))
+    rain, temp, hum = rain[:days_count], temp[:days_count], hum[:days_count]
 
     factors = {}
     weights = {}
 
-    # 1. Vectorized Rainfall Deficit (30% weight)
-    total_rain = float(s_rain.sum())
+    # 1. Rainfall Deficit (30% weight)
+    total_rain = float(sum(rain))
     expected_rain = daily_need * days_count
     deficit_ratio = max(0.0, 1.0 - (total_rain / max(0.1, expected_rain)))
     rain_risk = min(1.0, deficit_ratio * (1.0 - drought_tol * 0.5))
@@ -76,20 +79,22 @@ def compute_water_risk_vectorized(
     }
     weights["rainfall_deficit"] = 0.30
 
-    # 2. Vectorized Evapotranspiration (ET0 proxy via Hargreaves formula) (15% weight)
-    # et0_series = 0.0023 * (T + 17.8) * sqrt(T) * 0.5
-    t_clamped = np.maximum(0.0, s_temp)
-    et0_series = 0.0023 * (s_temp + 17.8) * np.sqrt(t_clamped) * 0.5
-    # Low humidity penalty vectorized: where humidity < 30%, multiply ET0 by 1.3
-    low_hum_mask = s_hum < 30.0
-    et0_series = np.where(low_hum_mask, et0_series * 1.3, et0_series)
-    
-    et0_avg = float(et0_series.mean())
+    # 2. Evapotranspiration (ET0 proxy via Hargreaves formula) (15% weight)
+    # et0 = 0.0023 * (T + 17.8) * sqrt(max(T,0)) * 0.5, x1.3 if humidity < 30%
+    et0_vals = []
+    for t_c, h in zip(temp, hum):
+        t_clamped = max(0.0, t_c)
+        et0 = 0.0023 * (t_c + 17.8) * math.sqrt(t_clamped) * 0.5
+        if h < 30.0:
+            et0 *= 1.3
+        et0_vals.append(et0)
+
+    et0_avg = float(sum(et0_vals) / len(et0_vals)) if et0_vals else 0.0
     et_stress = min(1.0, max(0.0, (et0_avg - daily_need * 0.5) / max(0.1, daily_need)))
     
     factors["evapotranspiration"] = {
         "score": round(et_stress * 100, 1),
-        "detail": f"Vectorized mean ET0: {et0_avg:.2f}mm/day across {days_count} days"
+        "detail": f"Mean ET0: {et0_avg:.2f}mm/day across {days_count} days"
     }
     weights["evapotranspiration"] = 0.15
 
@@ -114,7 +119,8 @@ def compute_water_risk_vectorized(
         sm = float(soil_moisture_pct)
     else:
         # Estimate from recent rainfall sum + humidity mean
-        sm = min(100.0, total_rain * 2.0 + float(s_hum.mean()) * 0.3)
+        hum_mean = sum(hum) / len(hum) if hum else 50.0
+        sm = min(100.0, total_rain * 2.0 + hum_mean * 0.3)
         
     if sm < 20:
         sm_risk = 1.0
@@ -133,14 +139,14 @@ def compute_water_risk_vectorized(
     }
     weights["soil_moisture"] = 0.15
 
-    # 5. Vectorized Consecutive Dry Days (<2mm rain) (15% weight)
-    dry_mask = s_rain < 2.0
-    # Calculate max consecutive True values in dry_mask series
-    dry_mask_int = dry_mask.astype(int)
-    # Group consecutive identical values
-    groups = (dry_mask_int != dry_mask_int.shift()).cumsum()
-    dry_counts = dry_mask_int.groupby(groups).cumsum()
-    max_dry_days = int(dry_counts.max()) if len(dry_counts) > 0 else 0
+    # 5. Consecutive Dry Days (<2mm rain) (15% weight)
+    max_dry_days, run = 0, 0
+    for r in rain:
+        if r < 2.0:
+            run += 1
+            max_dry_days = max(max_dry_days, run)
+        else:
+            run = 0
 
     if max_dry_days <= 2:
         dry_risk = 0.0
@@ -154,14 +160,14 @@ def compute_water_risk_vectorized(
 
     factors["consecutive_dry_days"] = {
         "score": round(dry_risk * 100, 1),
-        "detail": f"Vectorized max consecutive dry days: {max_dry_days} (<2mm/day)"
+        "detail": f"Max consecutive dry days: {max_dry_days} (<2mm/day)"
     }
     weights["consecutive_dry_days"] = 0.15
 
     # 6. Forecast Trend (10% weight)
     # Using last 3 days of series as proxy for forecast if length >= 3
     if days_count >= 3:
-        recent_3d_rain = float(s_rain.tail(3).sum())
+        recent_3d_rain = float(sum(rain[-3:]))
     else:
         recent_3d_rain = total_rain
         

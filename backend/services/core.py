@@ -6,6 +6,7 @@ import os
 import shutil
 
 USE_MOCK_ZKP = os.getenv("USE_MOCK_ZKP", "false").lower() == "true"
+ENV = os.getenv("ENV", "dev").lower()
 
 def compute_risk(ndvi_avg: float, ndvi_change: float, rainfall_mm: float, temp_c: float, humidity: float, disease_severity: str = "none"):
     score = 0
@@ -53,13 +54,20 @@ def fetch_weather(lat: float, lng: float):
         }
 
 def generate_zk_proof(claim_id: int, risk_probability: float) -> str:
+    from datetime import datetime
     if USE_MOCK_ZKP:
+        # Mock path kept for dev/demo (USE_MOCK_ZKP=true). Includes
+        # generation timestamp so UI can show when proof was built.
         return json.dumps({
             "pi_a": ["0x123", "0x456"],
             "pi_b": [["0x789", "0xabc"], ["0xdef", "0x123"]],
             "pi_c": ["0x456", "0x789"],
             "protocol": "groth16",
-            "curve": "bn128"
+            "curve": "bn128",
+            "mock": True,
+            "risk_score": int(risk_probability * 100),
+            "threshold": 60,
+            "generated_at": datetime.utcnow().isoformat(),
         })
     else:
         risk_score = int(risk_probability * 100)
@@ -111,11 +119,34 @@ def generate_zk_proof(claim_id: int, risk_probability: float) -> str:
 USE_MOCK_CHAIN = os.getenv("USE_MOCK_CHAIN", "false").lower() == "true"
 
 def log_to_blockchain(claim_id: int, proof_data: str) -> str:
+    if USE_MOCK_CHAIN:
+        import uuid
+        print(f"[chain] USE_MOCK_CHAIN=true — mock tx for claim {claim_id}")
+        return f"0xmock{uuid.uuid4().hex}"
     from services.blockchain import log_to_blockchain as real_log_to_blockchain
     return real_log_to_blockchain(claim_id, proof_data)
 
 def verify_zk_proof(claim_id: int, proof_data: str) -> bool:
     if USE_MOCK_ZKP:
+        # Mock proofs are dev/demo-only. Never pass in prod.
+        if ENV == "prod":
+            print(f"[ZKP verify] claim {claim_id}: mock mode blocked in prod")
+            return False
+        try:
+            p = json.loads(proof_data) if isinstance(proof_data, str) else proof_data
+        except Exception:
+            return False
+        if not isinstance(p, dict):
+            return False
+        if not all(k in p for k in ("pi_a", "pi_b", "pi_c", "protocol")):
+            return False
+        if p.get("protocol") != "groth16":
+            return False
+        if p.get("note") == "mock_fallback_on_error":
+            print(f"[ZKP verify] claim {claim_id}: mock fallback proof — invalid")
+            return False
+        # Well-formed mock proof: accept in non-prod only.
+        print(f"[ZKP verify] claim {claim_id}: mock proof accepted (ENV={ENV})")
         return True
 
     # Strict structural check first — reject empty / malformed proofs.

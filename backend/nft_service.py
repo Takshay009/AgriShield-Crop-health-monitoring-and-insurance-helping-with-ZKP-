@@ -2,6 +2,11 @@ import os
 import uuid
 
 def generate_farm_nft(farm_id: int, risk_level: str, ndvi: str) -> str:
+    """Generate an off-chain farm health badge SVG (mock; no on-chain mint).
+
+    Kept under the historic `generate_farm_nft` / `/nfts` names for API
+    compat. UI should label this "Badge", not "NFT mint".
+    """
     # Color logic
     bg_color = "#10B981" if risk_level == "low" else "#F59E0B" if risk_level == "medium" else "#EF4444"
     
@@ -18,7 +23,7 @@ def generate_farm_nft(farm_id: int, risk_level: str, ndvi: str) -> str:
   <text x="50%" y="150" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="48" font-weight="bold" fill="white">FARM #{farm_id}</text>
   <text x="50%" y="270" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="20" fill="white">NDVI Score: {ndvi}</text>
   <text x="50%" y="310" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="20" fill="white">Risk Level: {risk_level.upper()}</text>
-  <text x="50%" y="360" dominant-baseline="middle" text-anchor="middle" font-family="monospace" font-size="14" fill="rgba(255,255,255,0.7)">DYNAMIC NFT</text>
+  <text x="50%" y="360" dominant-baseline="middle" text-anchor="middle" font-family="monospace" font-size="14" fill="rgba(255,255,255,0.7)">FARM BADGE (OFF-CHAIN)</text>
 </svg>"""
 
     base_dir = os.path.dirname(os.path.abspath(__file__))

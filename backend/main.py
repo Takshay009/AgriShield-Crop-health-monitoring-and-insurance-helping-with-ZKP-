@@ -25,9 +25,19 @@ from routers.water_risk import router as water_risk_router
 
 models.Base.metadata.create_all(bind=engine)
 
+def _table_columns(conn, table: str) -> set:
+    from sqlalchemy import text as _text
+    try:
+        rows = conn.execute(_text(f"PRAGMA table_info({table})")).fetchall()
+        # PRAGMA table_info returns rows: cid, name, type, notnull, dflt, pk
+        return {r[1] for r in rows}
+    except Exception:
+        return set()
+
 def run_migrations():
     from sqlalchemy import text
     with engine.begin() as conn:
+        farm_cols = _table_columns(conn, "farms")
         for col, col_type in [
             ("survey_number", "VARCHAR"),
             ("ulpin", "VARCHAR"),
@@ -37,29 +47,40 @@ def run_migrations():
             ("village", "VARCHAR"),
             ("registration_method", "VARCHAR")
         ]:
+            if col in farm_cols:
+                continue
             try:
                 conn.execute(text(f"ALTER TABLE farms ADD COLUMN {col} {col_type}"))
                 print(f"Migration: Added column {col} to farms table")
             except Exception as e:
-                # Column already exists, ignore
-                pass
-        try:
-            conn.execute(text("ALTER TABLE users ADD COLUMN preferred_lang VARCHAR"))
-            print("Migration: Added column preferred_lang to users table")
-        except Exception:
-            pass
+                print(f"Migration skipped farms.{col}: {e}")
+        user_cols = _table_columns(conn, "users")
+        if "preferred_lang" not in user_cols:
+            try:
+                conn.execute(text("ALTER TABLE users ADD COLUMN preferred_lang VARCHAR"))
+                print("Migration: Added column preferred_lang to users table")
+            except Exception as e:
+                print(f"Migration skipped users.preferred_lang: {e}")
+        claim_cols = _table_columns(conn, "claims")
         for col in ["amount", "payout_amount"]:
+            if col in claim_cols:
+                continue
             try:
                 conn.execute(text(f"ALTER TABLE claims ADD COLUMN {col} VARCHAR"))
                 print(f"Migration: Added column {col} to claims table")
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"Migration skipped claims.{col}: {e}")
 
 run_migrations()
 
 app = FastAPI(title="FarmerPulse Insurance + ZKP")
 app.include_router(water_risk_router)
-start_scheduler()
+# Scheduler is opt-in (worker/cron), not an import side-effect.
+# Set ENABLE_SCHEDULER=true to run dry-spell checks every 24h.
+if os.getenv("ENABLE_SCHEDULER", "false").lower() == "true":
+    start_scheduler()
+else:
+    print("Scheduler disabled (set ENABLE_SCHEDULER=true to enable).")
 
 limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter

@@ -41,60 +41,6 @@ interface ReportResponse {
   created_at: string;
 }
 
-interface ConversationTurn {
-  speaker: "farmer" | "ai";
-  text: string;
-  time: string;
-}
-
-const VOICE_CONVERSATIONS: Record<string, { turns: ConversationTurn[]; desc: string }> = {
-  hi: {
-    desc: "Leaves turning yellow with brown spots, plant wilting in afternoon heat.",
-    turns: [
-      { speaker: "farmer", text: "नमस्ते, मेरी धान की फसल के पत्ते पीले पड़ रहे हैं और उन पर भूरे रंग के धब्बे दिख रहे हैं। दोपहर की धूप में पौधे मुरझा भी रहे हैं।", time: "10:14 AM" },
-      { speaker: "ai", text: "नमस्ते किसान भाई! लक्षणों के आधार पर यह 'भूरा धब्बा रोग (Brown Spot)' या 'झुलसा रोग' हो सकता है। क्या आपने खेत में हाल ही में कोई दवाई या खाद डाली है?", time: "10:14 AM" },
-      { speaker: "farmer", text: "नहीं, अभी तक कोई दवाई नहीं डाली है। कल ही खेत में सिंचाई की थी।", time: "10:15 AM" },
-      { speaker: "ai", text: "ठीक है! हमने आपकी आवाज और संपूर्ण लक्षणों को दर्ज कर लिया है। कृपया ट्राइसाइक्लोजोल (Tricyclazole) फफूंदनाशक का छिड़काव करें और खेत से अतिरिक्त पानी निकाल दें। आपकी रिपोर्ट RSK केंद्र के विशेषज्ञ को भी भेज दी गई है।", time: "10:15 AM" }
-    ]
-  },
-  te: {
-    desc: "Leaves turning yellow with brown spots, plant wilting in afternoon heat.",
-    turns: [
-      { speaker: "farmer", text: "నమస్కారం, నా వరి పంట ఆకులు పసుపు రంగులోకి మారుతున్నాయి మరియు వాటిపై గోధుమ రంగు మచ్చలు కనిపిస్తున్నాయి. మధ్యాహ్నం ఎండలో మొక్కలు వాడిపోతున్నాయి.", time: "10:14 AM" },
-      { speaker: "ai", text: "నమస్కారం! లక్షణాలను బట్టి ఇది 'బ్రౌన్ స్పాట్ (గోధుమ మచ్చల తెగులు)' కావచ్చు. మీరు ఇప్పటివరకు పొలంలో ఏమైనా మందులు పిచికారీ చేశారా?", time: "10:14 AM" },
-      { speaker: "farmer", text: "లేదు, ఇంతవరకు ఏ మందు వేయలేదు. నిన్ననే పొలంలో నీరు పెట్టాను.", time: "10:15 AM" },
-      { speaker: "ai", text: "సరే! మీ వాయిస్ లాగ్ మరియు లక్షణాలను నమోదు చేశాము. దయచేసి ట్రైసైక్లోజోల్ (Tricyclazole) ఫంగిసైడ్ పిచికారీ చేయండి మరియు పొలంలో నీరు నిలవకుండా చూడండి. మీ నివేదికను RSK నిపుణులకు కూడా పంపాము.", time: "10:15 AM" }
-    ]
-  },
-  ta: {
-    desc: "Leaves turning yellow with brown spots, plant wilting in afternoon heat.",
-    turns: [
-      { speaker: "farmer", text: "வணக்கம், என் நெல் பயிரின் இலைகள் மஞ்சள் நிறமாக மாறி பழுப்பு நிற புள்ளிகள் தெரிகின்றன. மதியம் வெயிலில் செடிகள் வாடுகின்றன.", time: "10:14 AM" },
-      { speaker: "ai", text: "வணக்கம்! அறிகுறிகளைப் பொறுத்தவரை இது 'பழுப்பு புள்ளி நோய் (Brown Spot)' ஆக இருக்கலாம். இதுவரை ஏதேனும் மருந்து அல்லது உரம் தெளித்தீர்களா?", time: "10:14 AM" },
-      { speaker: "farmer", text: "இல்லை, இதுவரை எந்த மருந்தும் தெளிக்கவில்லை. நேற்று தான் நீர் பாய்ச்சினேன்。", time: "10:15 AM" },
-      { speaker: "ai", text: "சரி! உங்கள் முழு குரல் பதிவு மற்றும் அறிகுறிகளைப் பதிவு செய்துள்ளோம். தயவுசெய்து ட்ரைசைக்ளோசோல் (Tricyclazole) பூஞ்சைக்கொல்லியைத் தெளிக்கவும். உங்கள் அறிக்கை RSK மைய நிபுணருக்கும் அனுப்பப்பட்டுள்ளது。", time: "10:15 AM" }
-    ]
-  },
-  mr: {
-    desc: "Leaves turning yellow with brown spots, plant wilting in afternoon heat.",
-    turns: [
-      { speaker: "farmer", text: "नमस्कार, माझ्या भाताच्या पिकाची पाने पिवळी पडत आहेत आणि त्यावर तपकिरी रंगाचे ठिपके दिसत आहेत. दुपारच्या उन्हात झाडे कोमेजून जात आहेत.", time: "10:14 AM" },
-      { speaker: "ai", text: "नमस्कार शेतकरी मित्रा! लक्षणांवरून हे 'ब्राऊन स्पॉट (तपकिरी ठिपके)' किंवा 'करपा रोग' असू शकतो. तुम्ही शेतात अलीकडे काही औषध फवारणी केली आहे का?", time: "10:14 AM" },
-      { speaker: "farmer", text: "नाही, अजून कोणतेही औषध टाकले नाही. कालच शेतात पाणी दिले होते。", time: "10:15 AM" },
-      { speaker: "ai", text: "ठीक आहे! आम्ही तुमची व्हॉईस लॉग आणि सर्व लक्षणे नोंदवून घेतली आहेत. कृपया ट्रायसायक्लोजोल (Tricyclazole) बुरशीनाशकाची फवारणी करा आणि शेतातून अतिरिक्त पाणी काढून टाका. तुमचा अहवाल RSK केंद्राच्या तज्ज्ञांकडे पाठवण्यात आला आहे。", time: "10:15 AM" }
-    ]
-  },
-  en: {
-    desc: "Leaves turning yellow with brown spots, plant wilting in afternoon heat.",
-    turns: [
-      { speaker: "farmer", text: "Hello, the leaves of my paddy crop are turning yellow and showing brown spots. The plants are also wilting in the afternoon heat.", time: "10:14 AM" },
-      { speaker: "ai", text: "Hello! Based on the symptoms, this appears to be 'Brown Spot disease' or Blight. Have you applied any chemical treatments or fertilizers recently?", time: "10:14 AM" },
-      { speaker: "farmer", text: "No, I haven't sprayed any chemicals yet. I irrigated the field yesterday.", time: "10:15 AM" },
-      { speaker: "ai", text: "Understood! We have recorded your voice log and full symptoms. Please spray Tricyclazole fungicide and ensure proper drainage in the field. Your report has been escalated to an RSK center expert for review.", time: "10:15 AM" }
-    ]
-  }
-};
-
 const LOCALIZED_UI_LABELS: Record<string, Record<string, string>> = {
   hi: {
     portalTitle: "🔬 फसल रोग रिपोर्ट व भारतीय भाषा वॉयस लॉग",
@@ -102,7 +48,6 @@ const LOCALIZED_UI_LABELS: Record<string, Record<string, string>> = {
     selectFarm: "खेत चुनें:",
     bhashiniTitle: "🌐 भाषिणी AI वॉयस लॉग (संपूर्ण संवाद)",
     bhashiniSub: "किसान और AI के बीच क्षेत्रीय भाषा में संपूर्ण वॉयस संवाद लॉग",
-    simulateBtn: "🎙️ संपूर्ण संवाद लॉग चलाएं",
     photoTitle: "📷 फसल फोटो निदान (ResNet18 / Vision AI)",
     photoChoose: "फोटो चुनें या कैमरा से खींचें",
     symptomTitle: "✍️ दर्ज किए गए लक्षण (निदान हेतु)",
@@ -129,7 +74,6 @@ const LOCALIZED_UI_LABELS: Record<string, Record<string, string>> = {
     selectFarm: "పొలాన్ని ఎంచుకోండి:",
     bhashiniTitle: "🌐 భాషిణి AI వాయిస్ లాగ్ (పూర్తి సంభాషణ)",
     bhashiniSub: "రైతు మరియు AI మధ్య ప్రాంతీయ భాషలో పూర్తి వాయిస్ సంభాషణ లాగ్",
-    simulateBtn: "🎙️ పూర్తి సంభాషణను ప్రారంభించండి",
     photoTitle: "📷 పంట ఫోటో నిర్ధారణ (ResNet18 / Vision AI)",
     photoChoose: "ఫోటోను ఎంచుకోండి లేదా కెమెరాతో తీయండి",
     symptomTitle: "✍️ నమోదు చేసిన లక్షణాలు (నిర్ధారణ కోసం)",
@@ -156,7 +100,6 @@ const LOCALIZED_UI_LABELS: Record<string, Record<string, string>> = {
     selectFarm: "பண்ணையைத் தேர்ந்தெடுக்கவும்:",
     bhashiniTitle: "🌐 பாஷினி AI குரல் பதிவு (முழு உரையாடல்)",
     bhashiniSub: "விவசாயி மற்றும் AI இடையே பிராந்திய மொழியில் முழுமையான குரல் உரையாடல் பதிவு",
-    simulateBtn: "🎙️ முழு உரையாடலைக் காட்டு",
     photoTitle: "📷 பயிர் புகைப்பட நோயறிதல் (ResNet18 / Vision AI)",
     photoChoose: "புகைப்படம் எடுக்கவும் அல்லது தேர்ந்தெடுக்கவும்",
     symptomTitle: "✍️ பதிவு செய்யப்பட்ட அறிகுறிகள்",
@@ -183,7 +126,6 @@ const LOCALIZED_UI_LABELS: Record<string, Record<string, string>> = {
     selectFarm: "शेत निवडा:",
     bhashiniTitle: "🌐 भाषिणी AI व्हॉईस लॉग (संपूर्ण संवाद)",
     bhashiniSub: "शेतकरी आणि AI मधील प्रादेशिक भाषेतील संपूर्ण व्हॉईस संवाद लॉग",
-    simulateBtn: "🎙️ संपूर्ण संवाद लॉग चालवा",
     photoTitle: "📷 पीक फोटो निदान (ResNet18 / Vision AI)",
     photoChoose: "फोटो निवडा किंवा कॅमेऱ्याने काढा",
     symptomTitle: "✍️ नोंदवलेली लक्षणे (निदानासाठी)",
@@ -209,8 +151,7 @@ const LOCALIZED_UI_LABELS: Record<string, Record<string, string>> = {
     portalSub: "Upload crop photos, describe symptoms, or record voice notes in regional Indic languages",
     selectFarm: "Select Farm Target:",
     bhashiniTitle: "🌐 Bhashini AI Indic Speech-to-Text (STT)",
-    bhashiniSub: "Speak or simulate logging crop health issues in local Indian dialects with automatic English translation",
-    simulateBtn: "🎙️ Simulate Indic Voice Log",
+    bhashiniSub: "Speak to log crop health issues in local Indian dialects with automatic English translation",
     photoTitle: "📷 Crop Photo Diagnosis (ResNet18 / Vision AI)",
     photoChoose: "Choose crop photo or take picture",
     symptomTitle: "✍️ Diagnostic Symptoms (English / Translated)",
@@ -258,8 +199,6 @@ export default function ReportIssuePage() {
   const [isRecording, setIsRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [indicLang, setIndicLang] = useState("en");
-  const [simulatingSTT, setSimulatingSTT] = useState(false);
-  const [conversationTurns, setConversationTurns] = useState<ConversationTurn[]>([]);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ReportResponse | null>(null);
   const [error, setError] = useState("");
@@ -333,13 +272,6 @@ export default function ReportIssuePage() {
       mediaRecorderRef.current.stop();
       setIsRecording(false);
     }
-  };
-
-  const handleSimulateBhashiniSTT = () => {
-    setSimulatingSTT(true);
-    setConversationTurns([]);
-    setSimulatingSTT(false);
-    setError("Voice log simulation disabled in production. Use the Record button to record real audio, or describe your issue in the text field below.");
   };
 
   const handleSubmit = async () => {
@@ -449,7 +381,6 @@ export default function ReportIssuePage() {
                     value={indicLang}
                     onChange={(e) => {
                       setIndicLang(e.target.value);
-                      setConversationTurns([]);
                     }}
                     className="bg-white border border-green-300 rounded-xl px-5 py-2.5 text-base font-bold text-gray-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500"
                   >
@@ -461,37 +392,6 @@ export default function ReportIssuePage() {
                   </select>
                 </div>
               </div>
-
-              {conversationTurns.length > 0 && (
-                <div className="bg-white/95 border border-green-200 rounded-2xl p-6 shadow-inner space-y-5 animate-in fade-in duration-300">
-                  <div className="flex items-center justify-between border-b border-green-100 pb-3">
-                    <span className="font-extrabold text-base text-green-950 flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                      {t.bhashiniTitle}
-                    </span>
-                    <span className="text-sm bg-green-100 text-green-800 px-4 py-1.5 rounded-full font-bold">
-                      Bhashini AI Voice Log
-                    </span>
-                  </div>
-                  <div className="space-y-4 max-h-[380px] overflow-y-auto pr-2">
-                    {conversationTurns.map((turn, idx) => (
-                      <div
-                        key={idx}
-                        className={`p-5 rounded-2xl text-base leading-relaxed flex flex-col gap-2 ${turn.speaker === "farmer"
-                            ? "bg-green-50/80 border border-green-200/60 text-green-950 ml-8 rounded-tr-none"
-                            : "bg-emerald-50/80 border border-emerald-200/60 text-emerald-950 mr-8 rounded-tl-none"
-                          }`}
-                      >
-                        <div className="flex items-center justify-between font-bold text-sm opacity-80">
-                          <span>{turn.speaker === "farmer" ? t.farmerLabel : t.aiLabel}</span>
-                          <span className="text-xs">{turn.time}</span>
-                        </div>
-                        <p className="font-semibold text-base">{turn.text}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Photo upload */}

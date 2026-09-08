@@ -1,0 +1,7 @@
+# FarmerPulse ML extras — needed only when USE_MOCK_*=false
+torch
+torchvision
+faster-whisper
+gTTS
+pandas
+numpy

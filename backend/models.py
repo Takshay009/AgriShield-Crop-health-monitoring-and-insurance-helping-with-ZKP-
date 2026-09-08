@@ -10,7 +10,7 @@ class User(Base):
     name = Column(String, index=True)
     email = Column(String, unique=True, index=True)
     password_hash = Column(String)
-    role = Column(String, default="farmer") # 'farmer' | 'admin'
+    role = Column(String, default="farmer") # 'farmer' | 'insurance_admin' | 'rsk_expert'
     preferred_lang = Column(String, default="hi") # 'hi' | 'te' | 'mr' | 'ta' | 'en'
     created_at = Column(DateTime, default=datetime.utcnow)
 

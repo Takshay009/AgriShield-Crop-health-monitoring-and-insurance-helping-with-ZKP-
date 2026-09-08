@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -14,8 +14,13 @@ const FarmMap = dynamic(() => import("@/components/FarmMap"), { ssr: false });
 export default function FarmDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const [farm, setFarm] = useState<any>(null);
-  const [metrics, setMetrics] = useState<any[]>([]);
+  interface Farm { id: number; name: string; area_hectares?: string | null; boundary_geojson?: string | null; lat?: string | null; lng?: string | null; nft_url?: string | null; points?: [number, number][]; }
+  interface FarmMetric { id: number; risk_level?: string | null; risk_probability?: string | null; ndvi_avg?: string | null; temp_c?: string | null; humidity?: string | null; rainfall_mm?: string | null; }
+  interface FarmClaim { id: number; farm_id: number; status: string; is_eligible: boolean; amount?: string | null; payout_amount?: string | null; }
+  const [farm, setFarm] = useState<Farm | null>(null);
+  const [metrics, setMetrics] = useState<FarmMetric[]>([]);
+  const [farmClaims, setFarmClaims] = useState<FarmClaim[]>([]);
+  const prevEligible = useRef<boolean | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchMetricsWithBase = async (apiBase: string) => {
@@ -53,9 +58,10 @@ export default function FarmDetailPage() {
       if (res.ok) {
         const data = await res.json();
         setEligibilityData(data);
-        if (data.eligible) {
+        if (data.eligible && prevEligible.current === false) {
           setShowToast(true);
         }
+        prevEligible.current = Boolean(data.eligible);
       }
     } catch (e) {
       console.error(e);
@@ -72,7 +78,7 @@ export default function FarmDetailPage() {
         if (!res.ok) throw new Error("Not found");
         return res.json();
       })
-      .then(data => {
+      .then(async data => {
         if (cancelled) return;
         data.points = data.boundary_geojson ? JSON.parse(data.boundary_geojson) : [];
         setFarm(data);
@@ -81,6 +87,13 @@ export default function FarmDetailPage() {
         setEditPoints(data.points || []);
         fetchMetricsWithBase(apiBase);
         checkEligibility(apiBase);
+        try {
+          const cRes = await authFetch(`${apiBase}/claims/with-details`);
+          if (cRes.ok) {
+            const all = await cRes.json();
+            setFarmClaims(all.filter((c: FarmClaim) => String(c.farm_id) === String(params.id)));
+          }
+        } catch (e) { console.error(e); }
       })
       .catch(() => { if (!cancelled) router.push("/login"); });
     })();
@@ -91,6 +104,13 @@ export default function FarmDetailPage() {
       if (!cancelled) {
         fetchMetricsWithBase(apiBase);
         checkEligibility(apiBase);
+        try {
+          const cRes = await authFetch(`${apiBase}/claims/with-details`);
+          if (cRes.ok) {
+            const all = await cRes.json();
+            setFarmClaims(all.filter((c: FarmClaim) => String(c.farm_id) === String(params.id)));
+          }
+        } catch (e) { console.error(e); }
       }
     }, 12000);
 
@@ -231,7 +251,7 @@ export default function FarmDetailPage() {
             <Button variant="outline" className="rounded-xl border-[#c0c9c0] text-[#0f4d32] hover:bg-[#f0f9f4] font-bold shadow-sm" onClick={() => router.push("/dashboard")}>
               <ArrowLeft className="w-4 h-4 mr-1.5" /> Dashboard
             </Button>
-            <Button variant="outline" className="rounded-xl border-[#c0c9c0] text-[#0f4d32] hover:bg-[#f0f9f4] font-bold shadow-sm" onClick={() => router.push("/claims")}>
+            <Button variant="outline" className="rounded-xl border-[#c0c9c0] text-[#0f4d32] hover:bg-[#f0f9f4] font-bold shadow-sm" onClick={() => router.push(`/claims?farm=${params.id}`)}>
               <ShieldCheck className="w-4 h-4 mr-1.5" /> All Claims
             </Button>
           </div>
@@ -474,6 +494,26 @@ export default function FarmDetailPage() {
             </Card>
           )}
 
+          <div className="bg-white/90 backdrop-blur-md border border-white/60 shadow-xl rounded-3xl overflow-hidden md:col-span-3">
+            <div className="p-5 border-b border-[#e5e7eb] flex items-center justify-between">
+              <h3 className="font-extrabold text-[#0f4d32]">Farm Claims ({farmClaims.length})</h3>
+              <button onClick={() => router.push(`/claims?farm=${params.id}`)} className="text-xs font-bold text-[#0f4d32] hover:underline">View filtered claims →</button>
+            </div>
+            <div className="p-5">
+              {farmClaims.length === 0 ? (
+                <p className="text-sm text-[#64748b]">No claims for this farm yet.</p>
+              ) : (
+                <div className="space-y-2">
+                  {farmClaims.map((c) => (
+                    <button key={c.id} onClick={() => router.push(`/claims/${c.id}`)} className="w-full text-left px-4 py-3 rounded-xl border border-[#e5e7eb] hover:border-[#0f4d32] flex items-center justify-between">
+                      <span className="font-bold text-sm">Claim #{c.id} • {c.status}</span>
+                      <span className="text-xs font-mono">₹{c.payout_amount || c.amount || "20000"}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

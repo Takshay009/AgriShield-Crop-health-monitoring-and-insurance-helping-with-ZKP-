@@ -1,0 +1,14 @@
+{
+  "welcome": "Welcome to FarmerPulse!",
+  "advisory.dry_spell": "Dry-spell alert: no rain for {days} days in your area. Arrange irrigation.",
+  "advisory.flood_risk": "Flood risk: {rainfall_mm}mm rain likely on {date}. Keep drains clear.",
+  "advisory.frost": "Frost alert: temperature may drop to {temp}C on {date}. Cover crops.",
+  "advisory.heat_wave": "Heat-wave warning: temperature above 42C for the next {days} days.",
+  "crop.recommendation": "Best crop for your area: {crop_name} (suitability: {score}%).",
+  "claim.eligible": "Your crop is eligible for an insurance claim. Claim ID: {claim_id}.",
+  "claim.not_eligible": "Your crop is not currently eligible for a claim at this risk level.",
+  "sensor.received": "Sensor data received. Moisture: {moisture}%, Temp: {temp}C.",
+  "error.farm_not_found": "Farm not found. Please give a valid farm ID.",
+  "error.general": "Something went wrong. Please try again later.",
+  "goodbye": "Thank you for using FarmerPulse!"
+}
