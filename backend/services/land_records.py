@@ -1,4 +1,5 @@
 from typing import Optional, Dict, Any, List
+import json, os, math
 
 # ---------------------------------------------------------------------------
 # Standardised response schema
@@ -6,16 +7,50 @@ from typing import Optional, Dict, Any, List
 # {
 #   "ownerName": str,
 #   "surveyNumber": str,
-#   "landArea": str,        # in acres
+#   "landArea": str,        # in hectares (converted from acres in JSON)
+#   "landAreaAcres": str,   # original acres value from JSON (pass-through)
 #   "village": str,
 #   "taluka": str,
 #   "district": str,
 #   "state": str,
 #   "coordinates": [lat, lng],   # centre of the parcel
 #   "polygon": [[lat,lng], ...], # boundary vertices (WGS-84)
-#   "cropType": str
+#   "cropType": str,
+#   "surveyFormat": str,         # per-state format identifier
+#   "source": str
 # }
 # ---------------------------------------------------------------------------
+
+# ── JSON data loader ────────────────────────────────────────────────
+_DATA_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "data", "land_records.json"
+)
+
+def _load_land_records() -> Dict[str, List[Dict[str, Any]]]:
+    """Load all land records from the central JSON file."""
+    try:
+        with open(_DATA_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+_ALL_RECORDS: Dict[str, List[Dict[str, Any]]] = _load_land_records()
+
+ACRES_TO_HA = 0.404686
+
+
+def _build_demo_records(state_key: str) -> Dict[str, Dict[str, Any]]:
+    """
+    Build a DEMO_RECORDS dict keyed by survey number (upper-cased)
+    from the central JSON for a given state.
+    """
+    records = _ALL_RECORDS.get(state_key, [])
+    demo: Dict[str, Dict[str, Any]] = {}
+    for rec in records:
+        key = rec.get("surveyNumber", "").strip().upper()
+        if key:
+            demo[key] = rec
+    return demo
 
 
 class LandRecordAdapter:
@@ -23,33 +58,68 @@ class LandRecordAdapter:
     Common interface for all State Land Record Adapters.
     Returns a standardised dictionary or raises ValueError.
     """
-    # Each subclass overrides DEMO_RECORDS with { survey_number: {...} }
-    DEMO_RECORDS: Dict[str, Dict[str, Any]] = {}
+    STATE_KEY: str = ""
+
+    def __init__(self):
+        self.DEMO_RECORDS = _build_demo_records(self.STATE_KEY)
 
     def lookup(self, survey_number: Optional[str] = None, ulpin: Optional[str] = None) -> Dict[str, Any]:
         """
-        1. Try matching a survey_number or ulpin in local DEMO_RECORDS.
-        2. If not found, raise ValueError explaining how to get real access.
+        1. Try matching a survey_number (case-insensitive) or ulpin (exact 14-digit)
+           in local DEMO_RECORDS.
+        2. Convert acres → hectares for the response.
+        3. If not found, raise ValueError explaining how to get real access.
         """
         s_clean = (survey_number or "").strip().upper()
-        u_clean = (ulpin or "").strip().upper()
+        u_clean = (ulpin or "").strip()
 
-        # Direct key lookup
+        matched = None
+
+        # Direct key lookup (survey number)
         if s_clean and s_clean in self.DEMO_RECORDS:
-            return self.DEMO_RECORDS[s_clean]
-        if u_clean and u_clean in self.DEMO_RECORDS:
-            return self.DEMO_RECORDS[u_clean]
+            matched = self.DEMO_RECORDS[s_clean]
 
-        # Scan values for matching surveyNumber or ulpin
-        for rec in self.DEMO_RECORDS.values():
-            if s_clean and rec.get("surveyNumber", "").strip().upper() == s_clean:
-                return rec
-            if u_clean and rec.get("ulpin", "").strip().upper() == u_clean:
-                return rec
+        # Scan values for matching surveyNumber (case-insensitive) or ulpin (exact)
+        if not matched:
+            for rec in self.DEMO_RECORDS.values():
+                if s_clean and rec.get("surveyNumber", "").strip().upper() == s_clean:
+                    matched = rec
+                    break
+                if u_clean and rec.get("ulpin", "").strip() == u_clean:
+                    matched = rec
+                    break
 
-        raise ValueError(self._unavailable_message())
+        if not matched:
+            raise ValueError(self._unavailable_message())
+
+        return self._convert_response(matched)
+
+    def _convert_response(self, rec: Dict[str, Any]) -> Dict[str, Any]:
+        """Convert acres → hectares and return standardised response."""
+        result = dict(rec)  # shallow copy
+
+        # Convert landAreaAcres → landArea (hectares)
+        acres_str = result.get("landAreaAcres", result.get("landArea", "0"))
+        try:
+            acres = float(acres_str)
+            hectares = acres * ACRES_TO_HA
+            result["landArea"] = f"{hectares:.2f}"
+            result["landAreaAcres"] = f"{acres:.2f}"
+        except (ValueError, TypeError):
+            result["landArea"] = acres_str
+            result["landAreaAcres"] = acres_str
+
+        return result
 
     def _unavailable_message(self) -> str:
+        demo_keys = list(self.DEMO_RECORDS.keys())
+        if demo_keys:
+            keys_str = ", ".join(demo_keys[:5])
+            return (
+                f"Official government API requires authorised credentials and/or CAPTCHA. "
+                f"Try survey numbers: {keys_str} for the demo. "
+                f"Otherwise, switch to Manual Entry."
+            )
         return (
             "Official government API requires authorised credentials and/or CAPTCHA. "
             "Please use Manual Entry."
@@ -57,435 +127,140 @@ class LandRecordAdapter:
 
 
 # ==========================================================================
-# STATE ADAPTERS  – 10 states with demo records
+# STATE ADAPTERS  – 20 states, all with demo records from JSON
 # ==========================================================================
 
 class MaharashtraAdapter(LandRecordAdapter):
     """Maharashtra – Mahabhulekh / Bhu-naksha"""
-
-    DEMO_RECORDS = {
-        # Survey Nos as returned by Mahabhulekh
-        "12/4A": {
-            "ownerName": "Ramesh Vishnu Patil",
-            "surveyNumber": "12/4A",
-            "ulpin": "MH-PN-ML-00012-4A",
-            "landArea": "1.82",
-            "village": "Pirangut",
-            "taluka": "Mulshi",
-            "district": "Pune",
-            "state": "Maharashtra",
-            "coordinates": [18.5135, 73.6823],
-            "polygon": [
-                [18.5145, 73.6812],
-                [18.5148, 73.6835],
-                [18.5128, 73.6838],
-                [18.5122, 73.6815],
-            ],
-            "cropType": "Sugarcane",
-            "source": "Mahabhulekh Demo Record",
-        },
-        "27/1B": {
-            "ownerName": "Sunita Mahadev Jadhav",
-            "surveyNumber": "27/1B",
-            "ulpin": "MH-NS-SS-00027-1B",
-            "landArea": "3.10",
-            "village": "Shirdi",
-            "taluka": "Rahata",
-            "district": "Ahmednagar",
-            "state": "Maharashtra",
-            "coordinates": [19.7636, 74.4764],
-            "polygon": [
-                [19.7646, 74.4752],
-                [19.7649, 74.4778],
-                [19.7624, 74.4779],
-                [19.7621, 74.4754],
-            ],
-            "cropType": "Onion",
-            "source": "Mahabhulekh Demo Record",
-        },
-    }
+    STATE_KEY = "maharashtra"
 
     def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
         return (
             "Maharashtra Mahabhulekh integration requires Mahabhumi API Gateway access. "
-            "Try survey numbers: 12/4A or 27/1B for the demo. "
+            f"Try survey numbers: {demo_keys} for the demo. "
             "Otherwise, switch to Manual Entry."
         )
 
 
 class GujaratAdapter(LandRecordAdapter):
     """Gujarat – AnyRoR / e-Dhara"""
-
-    DEMO_RECORDS = {
-        "45/2": {
-            "ownerName": "Bhavesh Kantilal Patel",
-            "surveyNumber": "45/2",
-            "ulpin": "GJ-AN-SA-00045-2",
-            "landArea": "2.40",
-            "village": "Sasan Gir",
-            "taluka": "Talala",
-            "district": "Gir Somnath",
-            "state": "Gujarat",
-            "coordinates": [21.1240, 70.6058],
-            "polygon": [
-                [21.1250, 70.6045],
-                [21.1253, 70.6070],
-                [21.1228, 70.6074],
-                [21.1225, 70.6049],
-            ],
-            "cropType": "Groundnut",
-            "source": "AnyRoR Demo Record",
-        },
-        "88/A": {
-            "ownerName": "Rekha Haribhai Shah",
-            "surveyNumber": "88/A",
-            "ulpin": "GJ-AN-AH-00088-A",
-            "landArea": "1.65",
-            "village": "Anand",
-            "taluka": "Anand",
-            "district": "Anand",
-            "state": "Gujarat",
-            "coordinates": [22.5545, 72.9570],
-            "polygon": [
-                [22.5555, 72.9558],
-                [22.5558, 72.9582],
-                [22.5533, 72.9583],
-                [22.5530, 72.9559],
-            ],
-            "cropType": "Tobacco",
-            "source": "AnyRoR Demo Record",
-        },
-    }
+    STATE_KEY = "gujarat"
 
     def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
         return (
             "Gujarat AnyRoR integration requires enterprise API credentials and CAPTCHA validation. "
-            "Try survey numbers: 45/2 or 88/A for the demo. "
+            f"Try survey numbers: {demo_keys} for the demo. "
             "Otherwise, switch to Manual Entry."
         )
 
 
 class KarnatakaAdapter(LandRecordAdapter):
     """Karnataka – Bhoomi / Kaveri-GIS"""
-
-    DEMO_RECORDS = {
-        "136/2": {
-            "ownerName": "Shivakumar Nagaraj Reddy",
-            "surveyNumber": "136/2",
-            "ulpin": "KA-TU-HA-00136-2",
-            "landArea": "4.00",
-            "village": "Hassan",
-            "taluka": "Hassan",
-            "district": "Hassan",
-            "state": "Karnataka",
-            "coordinates": [13.0068, 76.1004],
-            "polygon": [
-                [13.0078, 76.0990],
-                [13.0080, 76.1018],
-                [13.0056, 76.1020],
-                [13.0054, 76.0992],
-            ],
-            "cropType": "Coffee",
-            "source": "Bhoomi Demo Record",
-        },
-        "54/3A": {
-            "ownerName": "Anitha Ravi Kumar",
-            "surveyNumber": "54/3A",
-            "ulpin": "KA-MY-MY-00054-3A",
-            "landArea": "2.75",
-            "village": "Mysuru",
-            "taluka": "Mysuru",
-            "district": "Mysuru",
-            "state": "Karnataka",
-            "coordinates": [12.2958, 76.6394],
-            "polygon": [
-                [12.2968, 76.6381],
-                [12.2970, 76.6406],
-                [12.2946, 76.6408],
-                [12.2944, 76.6383],
-            ],
-            "cropType": "Ragi",
-            "source": "Bhoomi Demo Record",
-        },
-    }
+    STATE_KEY = "karnataka"
 
     def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
         return (
             "Karnataka Bhoomi integration requires state XML-RPC credentials. "
-            "Try survey numbers: 136/2 or 54/3A for the demo. "
+            f"Try survey numbers: {demo_keys} for the demo. "
             "Otherwise, switch to Manual Entry."
         )
 
 
 class PunjabAdapter(LandRecordAdapter):
     """Punjab – PLRS"""
-
-    DEMO_RECORDS = {
-        "22/6": {
-            "ownerName": "Gurpreet Singh Dhaliwal",
-            "surveyNumber": "22/6",
-            "ulpin": "PB-LU-LU-00022-6",
-            "landArea": "5.00",
-            "village": "Ludhiana",
-            "taluka": "Ludhiana West",
-            "district": "Ludhiana",
-            "state": "Punjab",
-            "coordinates": [30.9010, 75.8573],
-            "polygon": [
-                [30.9022, 75.8558],
-                [30.9025, 75.8588],
-                [30.8998, 75.8590],
-                [30.8995, 75.8560],
-            ],
-            "cropType": "Wheat",
-            "source": "PLRS Demo Record",
-        },
-        "9/1": {
-            "ownerName": "Harjinder Kaur Brar",
-            "surveyNumber": "9/1",
-            "ulpin": "PB-AM-SR-00009-1",
-            "landArea": "6.20",
-            "village": "Sultanpur Lodhi",
-            "taluka": "Sultanpur Lodhi",
-            "district": "Kapurthala",
-            "state": "Punjab",
-            "coordinates": [31.2153, 75.1953],
-            "polygon": [
-                [31.2163, 75.1939],
-                [31.2166, 75.1968],
-                [31.2141, 75.1969],
-                [31.2138, 75.1941],
-            ],
-            "cropType": "Rice",
-            "source": "PLRS Demo Record",
-        },
-    }
+    STATE_KEY = "punjab"
 
     def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
         return (
             "Punjab PLRS integration requires official portal API authorization. "
-            "Try survey numbers: 22/6 or 9/1 for the demo. "
+            f"Try survey numbers: {demo_keys} for the demo. "
             "Otherwise, switch to Manual Entry."
         )
 
 
 class RajasthanAdapter(LandRecordAdapter):
     """Rajasthan – Apna Khata"""
-
-    DEMO_RECORDS = {
-        "301/A": {
-            "ownerName": "Pradeep Kumar Sharma",
-            "surveyNumber": "301/A",
-            "ulpin": "RJ-JP-JA-00301-A",
-            "landArea": "8.50",
-            "village": "Jaipur Rural",
-            "taluka": "Sanganer",
-            "district": "Jaipur",
-            "state": "Rajasthan",
-            "coordinates": [26.7922, 75.8068],
-            "polygon": [
-                [26.7935, 75.8052],
-                [26.7938, 75.8084],
-                [26.7908, 75.8086],
-                [26.7905, 75.8054],
-            ],
-            "cropType": "Bajra",
-            "source": "Apna Khata Demo Record",
-        },
-        "67/2B": {
-            "ownerName": "Meena Devi Gupta",
-            "surveyNumber": "67/2B",
-            "ulpin": "RJ-JP-JO-00067-2B",
-            "landArea": "3.80",
-            "village": "Jodhpur",
-            "taluka": "Jodhpur",
-            "district": "Jodhpur",
-            "state": "Rajasthan",
-            "coordinates": [26.2389, 73.0243],
-            "polygon": [
-                [26.2400, 73.0228],
-                [26.2403, 73.0257],
-                [26.2376, 73.0259],
-                [26.2373, 73.0230],
-            ],
-            "cropType": "Mustard",
-            "source": "Apna Khata Demo Record",
-        },
-    }
+    STATE_KEY = "rajasthan"
 
     def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
         return (
             "Rajasthan Apna Khata integration requires secure department credentials. "
-            "Try survey numbers: 301/A or 67/2B for the demo. "
+            f"Try survey numbers: {demo_keys} for the demo. "
             "Otherwise, switch to Manual Entry."
         )
 
 
 class UttarPradeshAdapter(LandRecordAdapter):
     """Uttar Pradesh – Bhulekh UP"""
-
-    DEMO_RECORDS = {
-        "512/1": {
-            "ownerName": "Ramakant Tripathi",
-            "surveyNumber": "512/1",
-            "ulpin": "UP-LK-LK-00512-1",
-            "landArea": "2.60",
-            "village": "Bakshi Ka Talab",
-            "taluka": "Bakshi Ka Talab",
-            "district": "Lucknow",
-            "state": "Uttar Pradesh",
-            "coordinates": [26.9500, 80.9897],
-            "polygon": [
-                [26.9512, 80.9882],
-                [26.9514, 80.9912],
-                [26.9488, 80.9914],
-                [26.9486, 80.9884],
-            ],
-            "cropType": "Sugarcane",
-            "source": "Bhulekh UP Demo Record",
-        },
-    }
+    STATE_KEY = "uttar pradesh"
 
     def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
         return (
             "Uttar Pradesh Bhulekh UP integration requires NIC API gateway permissions. "
-            "Try survey number: 512/1 for the demo. "
+            f"Try survey numbers: {demo_keys} for the demo. "
             "Otherwise, switch to Manual Entry."
         )
 
 
 class MadhyaPradeshAdapter(LandRecordAdapter):
     """Madhya Pradesh – MP Bhulekh"""
-
-    DEMO_RECORDS = {
-        "43/3": {
-            "ownerName": "Vijay Kumar Mishra",
-            "surveyNumber": "43/3",
-            "ulpin": "MP-BH-BH-00043-3",
-            "landArea": "5.30",
-            "village": "Bhopal",
-            "taluka": "Huzur",
-            "district": "Bhopal",
-            "state": "Madhya Pradesh",
-            "coordinates": [23.2599, 77.4126],
-            "polygon": [
-                [23.2610, 77.4111],
-                [23.2613, 77.4141],
-                [23.2587, 77.4143],
-                [23.2584, 77.4113],
-            ],
-            "cropType": "Soybean",
-            "source": "MP Bhulekh Demo Record",
-        },
-    }
+    STATE_KEY = "madhya pradesh"
 
     def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
         return (
             "Madhya Pradesh MP Bhulekh integration requires department logins. "
-            "Try survey number: 43/3 for the demo. "
+            f"Try survey numbers: {demo_keys} for the demo. "
             "Otherwise, switch to Manual Entry."
         )
 
 
 class TamilNaduAdapter(LandRecordAdapter):
     """Tamil Nadu – Tamil Nilam"""
-
-    DEMO_RECORDS = {
-        "78/1A": {
-            "ownerName": "Murugan Selvaraj",
-            "surveyNumber": "78/1A",
-            "ulpin": "TN-CB-CO-00078-1A",
-            "landArea": "2.10",
-            "village": "Coimbatore North",
-            "taluka": "Coimbatore North",
-            "district": "Coimbatore",
-            "state": "Tamil Nadu",
-            "coordinates": [11.0168, 76.9558],
-            "polygon": [
-                [11.0180, 76.9543],
-                [11.0182, 76.9572],
-                [11.0155, 76.9574],
-                [11.0153, 76.9545],
-            ],
-            "cropType": "Coconut",
-            "source": "Tamil Nilam Demo Record",
-        },
-    }
+    STATE_KEY = "tamil nadu"
 
     def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
         return (
             "Tamil Nadu Tamil Nilam integration requires secure API tokens from NIC Tamil Nadu. "
-            "Try survey number: 78/1A for the demo. "
+            f"Try survey numbers: {demo_keys} for the demo. "
             "Otherwise, switch to Manual Entry."
         )
 
 
 class WestBengalAdapter(LandRecordAdapter):
     """West Bengal – BanglarBhumi"""
-
-    DEMO_RECORDS = {
-        "110/4": {
-            "ownerName": "Arnab Chatterjee",
-            "surveyNumber": "110/4",
-            "ulpin": "WB-NA-BA-00110-4",
-            "landArea": "1.90",
-            "village": "Barasat",
-            "taluka": "Barasat",
-            "district": "North 24 Parganas",
-            "state": "West Bengal",
-            "coordinates": [22.7197, 88.4792],
-            "polygon": [
-                [22.7208, 88.4778],
-                [22.7210, 88.4806],
-                [22.7185, 88.4808],
-                [22.7183, 88.4780],
-            ],
-            "cropType": "Jute",
-            "source": "BanglarBhumi Demo Record",
-        },
-    }
+    STATE_KEY = "west bengal"
 
     def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
         return (
             "West Bengal BanglarBhumi integration requires secure Web GIS API access. "
-            "Try survey number: 110/4 for the demo. "
+            f"Try survey numbers: {demo_keys} for the demo. "
             "Otherwise, switch to Manual Entry."
         )
 
 
 class HaryanaAdapter(LandRecordAdapter):
     """Haryana – Jamabandi"""
-
-    DEMO_RECORDS = {
-        "56/7": {
-            "ownerName": "Suresh Pal Malik",
-            "surveyNumber": "56/7",
-            "ulpin": "HR-GU-GU-00056-7",
-            "landArea": "7.00",
-            "village": "Gurugram",
-            "taluka": "Gurgaon",
-            "district": "Gurugram",
-            "state": "Haryana",
-            "coordinates": [28.4595, 77.0266],
-            "polygon": [
-                [28.4607, 77.0250],
-                [28.4610, 77.0282],
-                [28.4582, 77.0284],
-                [28.4579, 77.0252],
-            ],
-            "cropType": "Paddy",
-            "source": "Jamabandi Demo Record",
-        },
-    }
+    STATE_KEY = "haryana"
 
     def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
         return (
             "Haryana Jamabandi integration requires NIC Haryana API gateway setup. "
-            "Try survey number: 56/7 for the demo. "
+            f"Try survey numbers: {demo_keys} for the demo. "
             "Otherwise, switch to Manual Entry."
         )
 
 
+<<<<<<< Updated upstream
 # Remaining states – no demo records, single generic fallback (mock data only
 # lives in the 10 DEMO_RECORDS adapters above).
 _UNAVAILABLE_MESSAGES = {
@@ -512,6 +287,135 @@ class GenericUnavailableAdapter(LandRecordAdapter):
         return _UNAVAILABLE_MESSAGES.get(
             self._state_key,
             "Official government API requires authorised credentials and/or CAPTCHA. Please use Manual Entry.",
+=======
+class BiharAdapter(LandRecordAdapter):
+    """Bihar – Bihar Bhumi"""
+    STATE_KEY = "bihar"
+
+    def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
+        return (
+            "Bihar Bihar Bhumi integration requires official registry credentials. "
+            f"Try survey numbers: {demo_keys} for the demo. "
+            "Otherwise, switch to Manual Entry."
+        )
+
+
+class OdishaAdapter(LandRecordAdapter):
+    """Odisha – Bhulekh"""
+    STATE_KEY = "odisha"
+
+    def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
+        return (
+            "Odisha Bhulekh integration requires Department of Revenue authorization. "
+            f"Try survey numbers: {demo_keys} for the demo. "
+            "Otherwise, switch to Manual Entry."
+        )
+
+
+class TelanganaAdapter(LandRecordAdapter):
+    """Telangana – Dharani"""
+    STATE_KEY = "telangana"
+
+    def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
+        return (
+            "Telangana Dharani integration requires state API keys. "
+            f"Try survey numbers: {demo_keys} for the demo. "
+            "Otherwise, switch to Manual Entry."
+        )
+
+
+class AndhraPradeshAdapter(LandRecordAdapter):
+    """Andhra Pradesh – Mee Bhoomi"""
+    STATE_KEY = "andhra pradesh"
+
+    def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
+        return (
+            "Andhra Pradesh Mee Bhoomi integration requires state gateway authentication. "
+            f"Try survey numbers: {demo_keys} for the demo. "
+            "Otherwise, switch to Manual Entry."
+        )
+
+
+class KeralaAdapter(LandRecordAdapter):
+    """Kerala – e-Rekha"""
+    STATE_KEY = "kerala"
+
+    def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
+        return (
+            "Kerala e-Rekha integration requires authentication credentials. "
+            f"Try survey numbers: {demo_keys} for the demo. "
+            "Otherwise, switch to Manual Entry."
+        )
+
+
+class ChhattisgarhAdapter(LandRecordAdapter):
+    """Chhattisgarh – Bhuiyan"""
+    STATE_KEY = "chhattisgarh"
+
+    def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
+        return (
+            "Chhattisgarh Bhuiyan integration requires NIC CG API keys. "
+            f"Try survey numbers: {demo_keys} for the demo. "
+            "Otherwise, switch to Manual Entry."
+        )
+
+
+class JharkhandAdapter(LandRecordAdapter):
+    """Jharkhand – Jharbhoomi"""
+    STATE_KEY = "jharkhand"
+
+    def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
+        return (
+            "Jharkhand Jharbhoomi integration requires NIC JH state credentials. "
+            f"Try survey numbers: {demo_keys} for the demo. "
+            "Otherwise, switch to Manual Entry."
+        )
+
+
+class UttarakhandAdapter(LandRecordAdapter):
+    """Uttarakhand – Bhulekh"""
+    STATE_KEY = "uttarakhand"
+
+    def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
+        return (
+            "Uttarakhand Bhulekh integration requires NIC UK API permissions. "
+            f"Try survey numbers: {demo_keys} for the demo. "
+            "Otherwise, switch to Manual Entry."
+        )
+
+
+class HimachalPradeshAdapter(LandRecordAdapter):
+    """Himachal Pradesh – HimBhoomi"""
+    STATE_KEY = "himachal pradesh"
+
+    def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
+        return (
+            "Himachal Pradesh HimBhoomi integration requires revenue department access. "
+            f"Try survey numbers: {demo_keys} for the demo. "
+            "Otherwise, switch to Manual Entry."
+        )
+
+
+class AssamAdapter(LandRecordAdapter):
+    """Assam – Dharitree"""
+    STATE_KEY = "assam"
+
+    def _unavailable_message(self):
+        demo_keys = ", ".join(self.DEMO_RECORDS.keys())
+        return (
+            "Assam Dharitree integration requires NIC Assam API gateway credentials. "
+            f"Try survey numbers: {demo_keys} for the demo. "
+            "Otherwise, switch to Manual Entry."
+>>>>>>> Stashed changes
         )
 
 

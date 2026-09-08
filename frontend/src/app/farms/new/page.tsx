@@ -38,7 +38,9 @@ const STATES_LIST = [
 const CROP_TYPES = [
   "Rice", "Wheat", "Maize", "Cotton", "Soybean", 
   "Sugarcane", "Groundnut", "Chickpea", "Pigeon Pea", 
-  "Millet", "Sorghum", "Mustard", "Tomato", "Onion", "Potato"
+  "Millet", "Sorghum", "Mustard", "Tomato", "Onion", "Potato",
+  "Coconut", "Coffee", "Ragi", "Jute", "Tobacco",
+  "Bajra", "Paddy", "Tea", "Rubber", "Apple", "Chilli"
 ];
 
 export default function NewFarmPage() {

@@ -1,0 +1,2928 @@
+{
+  "maharashtra": [
+    {
+      "ownerName": "Ramesh Vishnu Patil",
+      "surveyNumber": "12/4A",
+      "ulpin": "27070234567891",
+      "landAreaAcres": "4.50",
+      "village": "Pirangut",
+      "taluka": "Mulshi",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "coordinates": [
+        18.5072,
+        73.6775
+      ],
+      "polygon": [
+        [
+          18.506594,
+          73.676861
+        ],
+        [
+          18.506594,
+          73.678139
+        ],
+        [
+          18.507806,
+          73.678139
+        ],
+        [
+          18.507806,
+          73.676861
+        ],
+        [
+          18.506594,
+          73.676861
+        ]
+      ],
+      "cropType": "Sugarcane",
+      "surveyFormat": "gat",
+      "source": "Mock Demo Record (Mahabhulekh format)"
+    },
+    {
+      "ownerName": "Sunita Mahadev Jadhav",
+      "surveyNumber": "27/1B",
+      "ulpin": "27041587623490",
+      "landAreaAcres": "3.10",
+      "village": "Nimgaon",
+      "taluka": "Rahata",
+      "district": "Ahmednagar",
+      "state": "Maharashtra",
+      "coordinates": [
+        19.7792,
+        74.4918
+      ],
+      "polygon": [
+        [
+          19.778697,
+          74.491265
+        ],
+        [
+          19.778697,
+          74.492335
+        ],
+        [
+          19.779703,
+          74.492335
+        ],
+        [
+          19.779703,
+          74.491265
+        ],
+        [
+          19.778697,
+          74.491265
+        ]
+      ],
+      "cropType": "Onion",
+      "surveyFormat": "gat",
+      "source": "Mock Demo Record (Mahabhulekh format)"
+    },
+    {
+      "ownerName": "Anil Dattatray Deshmukh",
+      "surveyNumber": "85/2",
+      "ulpin": "27082145963781",
+      "landAreaAcres": "5.20",
+      "village": "Malegaon Khurd",
+      "taluka": "Baramati",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "coordinates": [
+        18.1315,
+        74.5482
+      ],
+      "polygon": [
+        [
+          18.130848,
+          74.547514
+        ],
+        [
+          18.130848,
+          74.548886
+        ],
+        [
+          18.132152,
+          74.548886
+        ],
+        [
+          18.132152,
+          74.547514
+        ],
+        [
+          18.130848,
+          74.547514
+        ]
+      ],
+      "cropType": "Sugarcane",
+      "surveyFormat": "gat",
+      "source": "Mock Demo Record (Mahabhulekh format)"
+    },
+    {
+      "ownerName": "Kavita Sanjay Wagh",
+      "surveyNumber": "143/A",
+      "ulpin": "27053698712045",
+      "landAreaAcres": "2.80",
+      "village": "Talegaon",
+      "taluka": "Igatpuri",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "coordinates": [
+        19.6968,
+        73.5874
+      ],
+      "polygon": [
+        [
+          19.696322,
+          73.586892
+        ],
+        [
+          19.696322,
+          73.587908
+        ],
+        [
+          19.697278,
+          73.587908
+        ],
+        [
+          19.697278,
+          73.586892
+        ],
+        [
+          19.696322,
+          73.586892
+        ]
+      ],
+      "cropType": "Onion",
+      "surveyFormat": "gat",
+      "source": "Mock Demo Record (Mahabhulekh format)"
+    }
+  ],
+  "gujarat": [
+    {
+      "ownerName": "Bhavesh Kantilal Patel",
+      "surveyNumber": "45/2",
+      "ulpin": "24061893247560",
+      "landAreaAcres": "5.00",
+      "village": "Bhalchhel",
+      "taluka": "Talala",
+      "district": "Gir Somnath",
+      "state": "Gujarat",
+      "coordinates": [
+        21.1483,
+        70.5936
+      ],
+      "polygon": [
+        [
+          21.147661,
+          70.592915
+        ],
+        [
+          21.147661,
+          70.594285
+        ],
+        [
+          21.148939,
+          70.594285
+        ],
+        [
+          21.148939,
+          70.592915
+        ],
+        [
+          21.147661,
+          70.592915
+        ]
+      ],
+      "cropType": "Groundnut",
+      "surveyFormat": "survey_block",
+      "source": "Mock Demo Record (AnyRoR format)"
+    },
+    {
+      "ownerName": "Rekha Haribhai Shah",
+      "surveyNumber": "88/A",
+      "ulpin": "24082374561089",
+      "landAreaAcres": "3.50",
+      "village": "Navli",
+      "taluka": "Anand",
+      "district": "Anand",
+      "state": "Gujarat",
+      "coordinates": [
+        22.5228,
+        72.9421
+      ],
+      "polygon": [
+        [
+          22.522265,
+          72.941521
+        ],
+        [
+          22.522265,
+          72.942679
+        ],
+        [
+          22.523335,
+          72.942679
+        ],
+        [
+          22.523335,
+          72.941521
+        ],
+        [
+          22.522265,
+          72.941521
+        ]
+      ],
+      "cropType": "Tobacco",
+      "surveyFormat": "survey_block",
+      "source": "Mock Demo Record (AnyRoR format)"
+    },
+    {
+      "ownerName": "Jayesh Ramanlal Mehta",
+      "surveyNumber": "112/3",
+      "ulpin": "24039871254603",
+      "landAreaAcres": "6.00",
+      "village": "Kothariya",
+      "taluka": "Gondal",
+      "district": "Rajkot",
+      "state": "Gujarat",
+      "coordinates": [
+        21.9784,
+        70.7643
+      ],
+      "polygon": [
+        [
+          21.9777,
+          70.763545
+        ],
+        [
+          21.9777,
+          70.765055
+        ],
+        [
+          21.9791,
+          70.765055
+        ],
+        [
+          21.9791,
+          70.763545
+        ],
+        [
+          21.9777,
+          70.763545
+        ]
+      ],
+      "cropType": "Cotton",
+      "surveyFormat": "survey_block",
+      "source": "Mock Demo Record (AnyRoR format)"
+    },
+    {
+      "ownerName": "Niraben Ashokbhai Desai",
+      "surveyNumber": "67/1",
+      "ulpin": "24053126789412",
+      "landAreaAcres": "4.20",
+      "village": "Madhi",
+      "taluka": "Bardoli",
+      "district": "Surat",
+      "state": "Gujarat",
+      "coordinates": [
+        21.1035,
+        73.1012
+      ],
+      "polygon": [
+        [
+          21.102914,
+          73.100572
+        ],
+        [
+          21.102914,
+          73.101828
+        ],
+        [
+          21.104086,
+          73.101828
+        ],
+        [
+          21.104086,
+          73.100572
+        ],
+        [
+          21.102914,
+          73.100572
+        ]
+      ],
+      "cropType": "Sugarcane",
+      "surveyFormat": "survey_block",
+      "source": "Mock Demo Record (AnyRoR format)"
+    }
+  ],
+  "karnataka": [
+    {
+      "ownerName": "Shivakumar Nagaraj Reddy",
+      "surveyNumber": "136/2",
+      "ulpin": "29047812365490",
+      "landAreaAcres": "4.00",
+      "village": "Hanbal",
+      "taluka": "Sakleshpur",
+      "district": "Hassan",
+      "state": "Karnataka",
+      "coordinates": [
+        12.9378,
+        75.7385
+      ],
+      "polygon": [
+        [
+          12.937229,
+          75.737914
+        ],
+        [
+          12.937229,
+          75.739086
+        ],
+        [
+          12.938371,
+          75.739086
+        ],
+        [
+          12.938371,
+          75.737914
+        ],
+        [
+          12.937229,
+          75.737914
+        ]
+      ],
+      "cropType": "Coffee",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Bhoomi format)"
+    },
+    {
+      "ownerName": "Anitha Ravi Kumar",
+      "surveyNumber": "54/3A",
+      "ulpin": "29082567134098",
+      "landAreaAcres": "2.75",
+      "village": "Hullahalli",
+      "taluka": "Nanjangud",
+      "district": "Mysuru",
+      "state": "Karnataka",
+      "coordinates": [
+        12.0834,
+        76.6762
+      ],
+      "polygon": [
+        [
+          12.082926,
+          76.675715
+        ],
+        [
+          12.082926,
+          76.676685
+        ],
+        [
+          12.083874,
+          76.676685
+        ],
+        [
+          12.083874,
+          76.675715
+        ],
+        [
+          12.082926,
+          76.675715
+        ]
+      ],
+      "cropType": "Ragi",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Bhoomi format)"
+    },
+    {
+      "ownerName": "Basavaraj Mallappa Patil",
+      "surveyNumber": "201/1",
+      "ulpin": "29061234897056",
+      "landAreaAcres": "5.50",
+      "village": "Tadakod",
+      "taluka": "Dharwad",
+      "district": "Dharwad",
+      "state": "Karnataka",
+      "coordinates": [
+        15.4236,
+        75.0358
+      ],
+      "polygon": [
+        [
+          15.42293,
+          75.035105
+        ],
+        [
+          15.42293,
+          75.036495
+        ],
+        [
+          15.42427,
+          75.036495
+        ],
+        [
+          15.42427,
+          75.035105
+        ],
+        [
+          15.42293,
+          75.035105
+        ]
+      ],
+      "cropType": "Cotton",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Bhoomi format)"
+    },
+    {
+      "ownerName": "Lakshmi Venkatesh Gowda",
+      "surveyNumber": "78/2B",
+      "ulpin": "29073498126750",
+      "landAreaAcres": "3.80",
+      "village": "Basaralu",
+      "taluka": "Mandya",
+      "district": "Mandya",
+      "state": "Karnataka",
+      "coordinates": [
+        12.5568,
+        76.9324
+      ],
+      "polygon": [
+        [
+          12.556243,
+          76.931829
+        ],
+        [
+          12.556243,
+          76.932971
+        ],
+        [
+          12.557357,
+          76.932971
+        ],
+        [
+          12.557357,
+          76.931829
+        ],
+        [
+          12.556243,
+          76.931829
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Bhoomi format)"
+    }
+  ],
+  "punjab": [
+    {
+      "ownerName": "Gurpreet Singh Dhaliwal",
+      "surveyNumber": "22//6",
+      "ulpin": "03058912467350",
+      "landAreaAcres": "5.00",
+      "village": "Hambran",
+      "taluka": "Ludhiana",
+      "district": "Ludhiana",
+      "state": "Punjab",
+      "coordinates": [
+        30.8523,
+        75.9224
+      ],
+      "polygon": [
+        [
+          30.851661,
+          75.921656
+        ],
+        [
+          30.851661,
+          75.923144
+        ],
+        [
+          30.852939,
+          75.923144
+        ],
+        [
+          30.852939,
+          75.921656
+        ],
+        [
+          30.851661,
+          75.921656
+        ]
+      ],
+      "cropType": "Wheat",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (PLRS format)"
+    },
+    {
+      "ownerName": "Harjinder Kaur Brar",
+      "surveyNumber": "9//1",
+      "ulpin": "03041267893054",
+      "landAreaAcres": "6.20",
+      "village": "Talwandi Rai Bhoi",
+      "taluka": "Sultanpur Lodhi",
+      "district": "Kapurthala",
+      "state": "Punjab",
+      "coordinates": [
+        31.1864,
+        75.1938
+      ],
+      "polygon": [
+        [
+          31.185689,
+          75.192968
+        ],
+        [
+          31.185689,
+          75.194632
+        ],
+        [
+          31.187111,
+          75.194632
+        ],
+        [
+          31.187111,
+          75.192968
+        ],
+        [
+          31.185689,
+          75.192968
+        ]
+      ],
+      "cropType": "Rice",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (PLRS format)"
+    },
+    {
+      "ownerName": "Amarjit Singh Gill",
+      "surveyNumber": "35//4",
+      "ulpin": "03082345678190",
+      "landAreaAcres": "7.50",
+      "village": "Daulatpur",
+      "taluka": "Moga",
+      "district": "Moga",
+      "state": "Punjab",
+      "coordinates": [
+        30.8186,
+        75.2238
+      ],
+      "polygon": [
+        [
+          30.817817,
+          75.222889
+        ],
+        [
+          30.817817,
+          75.224711
+        ],
+        [
+          30.819383,
+          75.224711
+        ],
+        [
+          30.819383,
+          75.222889
+        ],
+        [
+          30.817817,
+          75.222889
+        ]
+      ],
+      "cropType": "Wheat",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (PLRS format)"
+    },
+    {
+      "ownerName": "Baljeet Kaur Sandhu",
+      "surveyNumber": "118//2",
+      "ulpin": "03069178234560",
+      "landAreaAcres": "4.80",
+      "village": "Chohla Sahib",
+      "taluka": "Patti",
+      "district": "Tarn Taran",
+      "state": "Punjab",
+      "coordinates": [
+        31.2754,
+        74.8386
+      ],
+      "polygon": [
+        [
+          31.274774,
+          74.837868
+        ],
+        [
+          31.274774,
+          74.839332
+        ],
+        [
+          31.276026,
+          74.839332
+        ],
+        [
+          31.276026,
+          74.837868
+        ],
+        [
+          31.274774,
+          74.837868
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (PLRS format)"
+    }
+  ],
+  "rajasthan": [
+    {
+      "ownerName": "Pradeep Kumar Sharma",
+      "surveyNumber": "301",
+      "ulpin": "08047823156940",
+      "landAreaAcres": "8.50",
+      "village": "Vatika",
+      "taluka": "Sanganer",
+      "district": "Jaipur",
+      "state": "Rajasthan",
+      "coordinates": [
+        26.7885,
+        75.8012
+      ],
+      "polygon": [
+        [
+          26.787667,
+          75.800267
+        ],
+        [
+          26.787667,
+          75.802133
+        ],
+        [
+          26.789333,
+          75.802133
+        ],
+        [
+          26.789333,
+          75.800267
+        ],
+        [
+          26.787667,
+          75.800267
+        ]
+      ],
+      "cropType": "Bajra",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (Apna Khata format)"
+    },
+    {
+      "ownerName": "Meena Devi Gupta",
+      "surveyNumber": "67",
+      "ulpin": "08062198734501",
+      "landAreaAcres": "3.80",
+      "village": "Lohawat",
+      "taluka": "Phalodi",
+      "district": "Jodhpur",
+      "state": "Rajasthan",
+      "coordinates": [
+        27.0836,
+        72.4032
+      ],
+      "polygon": [
+        [
+          27.083043,
+          72.402574
+        ],
+        [
+          27.083043,
+          72.403826
+        ],
+        [
+          27.084157,
+          72.403826
+        ],
+        [
+          27.084157,
+          72.402574
+        ],
+        [
+          27.083043,
+          72.402574
+        ]
+      ],
+      "cropType": "Mustard",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (Apna Khata format)"
+    },
+    {
+      "ownerName": "Hukam Chand Jat",
+      "surveyNumber": "455",
+      "ulpin": "08031456789023",
+      "landAreaAcres": "6.00",
+      "village": "Roopangarh",
+      "taluka": "Kishangarh",
+      "district": "Ajmer",
+      "state": "Rajasthan",
+      "coordinates": [
+        26.6258,
+        74.8396
+      ],
+      "polygon": [
+        [
+          26.6251,
+          74.838817
+        ],
+        [
+          26.6251,
+          74.840383
+        ],
+        [
+          26.6265,
+          74.840383
+        ],
+        [
+          26.6265,
+          74.838817
+        ],
+        [
+          26.6251,
+          74.838817
+        ]
+      ],
+      "cropType": "Wheat",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (Apna Khata format)"
+    },
+    {
+      "ownerName": "Santosh Kanwar Rajput",
+      "surveyNumber": "189",
+      "ulpin": "08083924567810",
+      "landAreaAcres": "4.50",
+      "village": "Galiyakot",
+      "taluka": "Dungarpur",
+      "district": "Dungarpur",
+      "state": "Rajasthan",
+      "coordinates": [
+        23.7748,
+        73.7264
+      ],
+      "polygon": [
+        [
+          23.774194,
+          73.725738
+        ],
+        [
+          23.774194,
+          73.727062
+        ],
+        [
+          23.775406,
+          73.727062
+        ],
+        [
+          23.775406,
+          73.725738
+        ],
+        [
+          23.774194,
+          73.725738
+        ]
+      ],
+      "cropType": "Maize",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (Apna Khata format)"
+    }
+  ],
+  "uttar pradesh": [
+    {
+      "ownerName": "Ramakant Tripathi",
+      "surveyNumber": "512/1",
+      "ulpin": "09051234876930",
+      "landAreaAcres": "2.60",
+      "village": "Mahona",
+      "taluka": "Bakshi Ka Talab",
+      "district": "Lucknow",
+      "state": "Uttar Pradesh",
+      "coordinates": [
+        26.9724,
+        80.9786
+      ],
+      "polygon": [
+        [
+          26.971939,
+          80.978083
+        ],
+        [
+          26.971939,
+          80.979117
+        ],
+        [
+          26.972861,
+          80.979117
+        ],
+        [
+          26.972861,
+          80.978083
+        ],
+        [
+          26.971939,
+          80.978083
+        ]
+      ],
+      "cropType": "Sugarcane",
+      "surveyFormat": "gata",
+      "source": "Mock Demo Record (Bhulekh UP format)"
+    },
+    {
+      "ownerName": "Shivani Yadav",
+      "surveyNumber": "78/3",
+      "ulpin": "09082367145089",
+      "landAreaAcres": "4.00",
+      "village": "Rajpura",
+      "taluka": "Chandausi",
+      "district": "Sambhal",
+      "state": "Uttar Pradesh",
+      "coordinates": [
+        28.4482,
+        78.7385
+      ],
+      "polygon": [
+        [
+          28.447629,
+          78.73785
+        ],
+        [
+          28.447629,
+          78.73915
+        ],
+        [
+          28.448771,
+          78.73915
+        ],
+        [
+          28.448771,
+          78.73785
+        ],
+        [
+          28.447629,
+          78.73785
+        ]
+      ],
+      "cropType": "Wheat",
+      "surveyFormat": "gata",
+      "source": "Mock Demo Record (Bhulekh UP format)"
+    },
+    {
+      "ownerName": "Rajendra Prasad Gupta",
+      "surveyNumber": "245",
+      "ulpin": "09043891267054",
+      "landAreaAcres": "3.50",
+      "village": "Dostpur",
+      "taluka": "Sultanpur",
+      "district": "Sultanpur",
+      "state": "Uttar Pradesh",
+      "coordinates": [
+        26.2683,
+        82.1245
+      ],
+      "polygon": [
+        [
+          26.267765,
+          82.123904
+        ],
+        [
+          26.267765,
+          82.125096
+        ],
+        [
+          26.268835,
+          82.125096
+        ],
+        [
+          26.268835,
+          82.123904
+        ],
+        [
+          26.267765,
+          82.123904
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "gata",
+      "source": "Mock Demo Record (Bhulekh UP format)"
+    },
+    {
+      "ownerName": "Pooja Devi Maurya",
+      "surveyNumber": "156/2",
+      "ulpin": "09074562318097",
+      "landAreaAcres": "5.00",
+      "village": "Kopaganj",
+      "taluka": "Mau",
+      "district": "Mau",
+      "state": "Uttar Pradesh",
+      "coordinates": [
+        25.9684,
+        83.5982
+      ],
+      "polygon": [
+        [
+          25.967761,
+          83.597489
+        ],
+        [
+          25.967761,
+          83.598911
+        ],
+        [
+          25.969039,
+          83.598911
+        ],
+        [
+          25.969039,
+          83.597489
+        ],
+        [
+          25.967761,
+          83.597489
+        ]
+      ],
+      "cropType": "Sugarcane",
+      "surveyFormat": "gata",
+      "source": "Mock Demo Record (Bhulekh UP format)"
+    }
+  ],
+  "madhya pradesh": [
+    {
+      "ownerName": "Vijay Kumar Mishra",
+      "surveyNumber": "43/3",
+      "ulpin": "23061789234560",
+      "landAreaAcres": "5.30",
+      "village": "Sultanpur",
+      "taluka": "Berasia",
+      "district": "Bhopal",
+      "state": "Madhya Pradesh",
+      "coordinates": [
+        23.6984,
+        77.4286
+      ],
+      "polygon": [
+        [
+          23.697742,
+          77.427882
+        ],
+        [
+          23.697742,
+          77.429318
+        ],
+        [
+          23.699058,
+          77.429318
+        ],
+        [
+          23.699058,
+          77.427882
+        ],
+        [
+          23.697742,
+          77.427882
+        ]
+      ],
+      "cropType": "Soybean",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (MP Bhulekh format)"
+    },
+    {
+      "ownerName": "Asha Bai Patel",
+      "surveyNumber": "167/1",
+      "ulpin": "23082345176890",
+      "landAreaAcres": "7.00",
+      "village": "Khirkiya",
+      "taluka": "Harda",
+      "district": "Harda",
+      "state": "Madhya Pradesh",
+      "coordinates": [
+        22.2825,
+        77.0823
+      ],
+      "polygon": [
+        [
+          22.281744,
+          77.081483
+        ],
+        [
+          22.281744,
+          77.083117
+        ],
+        [
+          22.283256,
+          77.083117
+        ],
+        [
+          22.283256,
+          77.081483
+        ],
+        [
+          22.281744,
+          77.081483
+        ]
+      ],
+      "cropType": "Wheat",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (MP Bhulekh format)"
+    },
+    {
+      "ownerName": "Ramesh Chandra Joshi",
+      "surveyNumber": "89/2",
+      "ulpin": "23043567891024",
+      "landAreaAcres": "4.50",
+      "village": "Nagda",
+      "taluka": "Ujjain",
+      "district": "Ujjain",
+      "state": "Madhya Pradesh",
+      "coordinates": [
+        23.2184,
+        75.8256
+      ],
+      "polygon": [
+        [
+          23.217794,
+          75.82494
+        ],
+        [
+          23.217794,
+          75.82626
+        ],
+        [
+          23.219006,
+          75.82626
+        ],
+        [
+          23.219006,
+          75.82494
+        ],
+        [
+          23.217794,
+          75.82494
+        ]
+      ],
+      "cropType": "Soybean",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (MP Bhulekh format)"
+    },
+    {
+      "ownerName": "Sunita Ahirwar",
+      "surveyNumber": "234",
+      "ulpin": "23079812345067",
+      "landAreaAcres": "3.80",
+      "village": "Patharia",
+      "taluka": "Damoh",
+      "district": "Damoh",
+      "state": "Madhya Pradesh",
+      "coordinates": [
+        23.7726,
+        79.4983
+      ],
+      "polygon": [
+        [
+          23.772043,
+          79.497691
+        ],
+        [
+          23.772043,
+          79.498909
+        ],
+        [
+          23.773157,
+          79.498909
+        ],
+        [
+          23.773157,
+          79.497691
+        ],
+        [
+          23.772043,
+          79.497691
+        ]
+      ],
+      "cropType": "Chickpea",
+      "surveyFormat": "khasra",
+      "source": "Mock Demo Record (MP Bhulekh format)"
+    }
+  ],
+  "tamil nadu": [
+    {
+      "ownerName": "Murugan Selvaraj",
+      "surveyNumber": "78/1A",
+      "ulpin": "33048912367050",
+      "landAreaAcres": "2.10",
+      "village": "Zamin Uthukuli",
+      "taluka": "Pollachi",
+      "district": "Coimbatore",
+      "state": "Tamil Nadu",
+      "coordinates": [
+        10.6618,
+        77.0234
+      ],
+      "polygon": [
+        [
+          10.661386,
+          77.022979
+        ],
+        [
+          10.661386,
+          77.023821
+        ],
+        [
+          10.662214,
+          77.023821
+        ],
+        [
+          10.662214,
+          77.022979
+        ],
+        [
+          10.661386,
+          77.022979
+        ]
+      ],
+      "cropType": "Coconut",
+      "surveyFormat": "sf_no",
+      "source": "Mock Demo Record (Tamil Nilam format)"
+    },
+    {
+      "ownerName": "Lakshmi Natarajan",
+      "surveyNumber": "145/2",
+      "ulpin": "33072345891064",
+      "landAreaAcres": "3.50",
+      "village": "Thiruvaiyaru",
+      "taluka": "Thanjavur",
+      "district": "Thanjavur",
+      "state": "Tamil Nadu",
+      "coordinates": [
+        10.8826,
+        79.1043
+      ],
+      "polygon": [
+        [
+          10.882065,
+          79.103756
+        ],
+        [
+          10.882065,
+          79.104844
+        ],
+        [
+          10.883135,
+          79.104844
+        ],
+        [
+          10.883135,
+          79.103756
+        ],
+        [
+          10.882065,
+          79.103756
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "sf_no",
+      "source": "Mock Demo Record (Tamil Nilam format)"
+    },
+    {
+      "ownerName": "Karthikeyan Subramani",
+      "surveyNumber": "212/3B",
+      "ulpin": "33061789234508",
+      "landAreaAcres": "4.00",
+      "village": "Oddanchatram",
+      "taluka": "Dindigul",
+      "district": "Dindigul",
+      "state": "Tamil Nadu",
+      "coordinates": [
+        10.2425,
+        77.9138
+      ],
+      "polygon": [
+        [
+          10.241929,
+          77.913219
+        ],
+        [
+          10.241929,
+          77.914381
+        ],
+        [
+          10.243071,
+          77.914381
+        ],
+        [
+          10.243071,
+          77.913219
+        ],
+        [
+          10.241929,
+          77.913219
+        ]
+      ],
+      "cropType": "Coconut",
+      "surveyFormat": "sf_no",
+      "source": "Mock Demo Record (Tamil Nilam format)"
+    },
+    {
+      "ownerName": "Selvi Ramasamy",
+      "surveyNumber": "56/1",
+      "ulpin": "33083456712090",
+      "landAreaAcres": "2.80",
+      "village": "Ilayangudi",
+      "taluka": "Sivaganga",
+      "district": "Sivaganga",
+      "state": "Tamil Nadu",
+      "coordinates": [
+        10.1023,
+        78.5684
+      ],
+      "polygon": [
+        [
+          10.101822,
+          78.567914
+        ],
+        [
+          10.101822,
+          78.568886
+        ],
+        [
+          10.102778,
+          78.568886
+        ],
+        [
+          10.102778,
+          78.567914
+        ],
+        [
+          10.101822,
+          78.567914
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "sf_no",
+      "source": "Mock Demo Record (Tamil Nilam format)"
+    }
+  ],
+  "west bengal": [
+    {
+      "ownerName": "Arnab Chatterjee",
+      "surveyNumber": "110/4",
+      "ulpin": "19042378916054",
+      "landAreaAcres": "1.90",
+      "village": "Deganga",
+      "taluka": "Barasat",
+      "district": "North 24 Parganas",
+      "state": "West Bengal",
+      "coordinates": [
+        22.7568,
+        88.4685
+      ],
+      "polygon": [
+        [
+          22.756406,
+          88.468073
+        ],
+        [
+          22.756406,
+          88.468927
+        ],
+        [
+          22.757194,
+          88.468927
+        ],
+        [
+          22.757194,
+          88.468073
+        ],
+        [
+          22.756406,
+          88.468073
+        ]
+      ],
+      "cropType": "Jute",
+      "surveyFormat": "dag_no",
+      "source": "Mock Demo Record (BanglarBhumi format)"
+    },
+    {
+      "ownerName": "Subrata Mondal",
+      "surveyNumber": "78/2",
+      "ulpin": "19081234567930",
+      "landAreaAcres": "2.50",
+      "village": "Narayanpur",
+      "taluka": "Kalna",
+      "district": "Purba Bardhaman",
+      "state": "West Bengal",
+      "coordinates": [
+        23.2224,
+        88.3236
+      ],
+      "polygon": [
+        [
+          23.221948,
+          88.323108
+        ],
+        [
+          23.221948,
+          88.324092
+        ],
+        [
+          23.222852,
+          88.324092
+        ],
+        [
+          23.222852,
+          88.323108
+        ],
+        [
+          23.221948,
+          88.323108
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "dag_no",
+      "source": "Mock Demo Record (BanglarBhumi format)"
+    },
+    {
+      "ownerName": "Debjani Roy",
+      "surveyNumber": "234/1",
+      "ulpin": "19063789124057",
+      "landAreaAcres": "3.20",
+      "village": "Karandighi",
+      "taluka": "Raiganj",
+      "district": "Uttar Dinajpur",
+      "state": "West Bengal",
+      "coordinates": [
+        25.6884,
+        88.1326
+      ],
+      "polygon": [
+        [
+          25.687889,
+          88.132033
+        ],
+        [
+          25.687889,
+          88.133167
+        ],
+        [
+          25.688911,
+          88.133167
+        ],
+        [
+          25.688911,
+          88.132033
+        ],
+        [
+          25.687889,
+          88.132033
+        ]
+      ],
+      "cropType": "Jute",
+      "surveyFormat": "dag_no",
+      "source": "Mock Demo Record (BanglarBhumi format)"
+    },
+    {
+      "ownerName": "Tapan Kumar Das",
+      "surveyNumber": "56/3",
+      "ulpin": "19057891234068",
+      "landAreaAcres": "2.00",
+      "village": "Ramnagar",
+      "taluka": "Contai",
+      "district": "Purba Medinipur",
+      "state": "West Bengal",
+      "coordinates": [
+        21.7426,
+        87.7384
+      ],
+      "polygon": [
+        [
+          21.742196,
+          87.737965
+        ],
+        [
+          21.742196,
+          87.738835
+        ],
+        [
+          21.743004,
+          87.738835
+        ],
+        [
+          21.743004,
+          87.737965
+        ],
+        [
+          21.742196,
+          87.737965
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "dag_no",
+      "source": "Mock Demo Record (BanglarBhumi format)"
+    }
+  ],
+  "haryana": [
+    {
+      "ownerName": "Suresh Pal Malik",
+      "surveyNumber": "56/7",
+      "ulpin": "06048923156780",
+      "landAreaAcres": "7.00",
+      "village": "Hailymandi",
+      "taluka": "Pataudi",
+      "district": "Gurugram",
+      "state": "Haryana",
+      "coordinates": [
+        28.3184,
+        76.7386
+      ],
+      "polygon": [
+        [
+          28.317644,
+          76.737741
+        ],
+        [
+          28.317644,
+          76.739459
+        ],
+        [
+          28.319156,
+          76.739459
+        ],
+        [
+          28.319156,
+          76.737741
+        ],
+        [
+          28.317644,
+          76.737741
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "killa_no",
+      "source": "Mock Demo Record (Jamabandi format)"
+    },
+    {
+      "ownerName": "Rajbir Singh Hooda",
+      "surveyNumber": "23/4",
+      "ulpin": "06082367914053",
+      "landAreaAcres": "5.50",
+      "village": "Kabri",
+      "taluka": "Panipat",
+      "district": "Panipat",
+      "state": "Haryana",
+      "coordinates": [
+        29.3923,
+        77.0185
+      ],
+      "polygon": [
+        [
+          29.39163,
+          77.017731
+        ],
+        [
+          29.39163,
+          77.019269
+        ],
+        [
+          29.39297,
+          77.019269
+        ],
+        [
+          29.39297,
+          77.017731
+        ],
+        [
+          29.39163,
+          77.017731
+        ]
+      ],
+      "cropType": "Wheat",
+      "surveyFormat": "killa_no",
+      "source": "Mock Demo Record (Jamabandi format)"
+    },
+    {
+      "ownerName": "Anita Rani Jangra",
+      "surveyNumber": "112",
+      "ulpin": "06031245789064",
+      "landAreaAcres": "8.00",
+      "village": "Ladwa",
+      "taluka": "Hisar",
+      "district": "Hisar",
+      "state": "Haryana",
+      "coordinates": [
+        29.2186,
+        75.7264
+      ],
+      "polygon": [
+        [
+          29.217792,
+          75.725474
+        ],
+        [
+          29.217792,
+          75.727326
+        ],
+        [
+          29.219408,
+          75.727326
+        ],
+        [
+          29.219408,
+          75.725474
+        ],
+        [
+          29.217792,
+          75.725474
+        ]
+      ],
+      "cropType": "Cotton",
+      "surveyFormat": "killa_no",
+      "source": "Mock Demo Record (Jamabandi format)"
+    },
+    {
+      "ownerName": "Dharamvir Phogat",
+      "surveyNumber": "89/1",
+      "ulpin": "06073891264057",
+      "landAreaAcres": "6.50",
+      "village": "Loharu",
+      "taluka": "Bhiwani",
+      "district": "Bhiwani",
+      "state": "Haryana",
+      "coordinates": [
+        28.6725,
+        75.9726
+      ],
+      "polygon": [
+        [
+          28.671772,
+          75.97177
+        ],
+        [
+          28.671772,
+          75.97343
+        ],
+        [
+          28.673228,
+          75.97343
+        ],
+        [
+          28.673228,
+          75.97177
+        ],
+        [
+          28.671772,
+          75.97177
+        ]
+      ],
+      "cropType": "Bajra",
+      "surveyFormat": "killa_no",
+      "source": "Mock Demo Record (Jamabandi format)"
+    }
+  ],
+  "bihar": [
+    {
+      "ownerName": "Rajesh Kumar Singh",
+      "surveyNumber": "45/112",
+      "ulpin": "10042378561090",
+      "landAreaAcres": "3.50",
+      "village": "Amhara",
+      "taluka": "Bihta",
+      "district": "Patna",
+      "state": "Bihar",
+      "coordinates": [
+        25.5192,
+        84.8542
+      ],
+      "polygon": [
+        [
+          25.518665,
+          84.853608
+        ],
+        [
+          25.518665,
+          84.854792
+        ],
+        [
+          25.519735,
+          84.854792
+        ],
+        [
+          25.519735,
+          84.853608
+        ],
+        [
+          25.518665,
+          84.853608
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khata_khesra",
+      "source": "Mock Demo Record (Bihar Bhumi format)"
+    },
+    {
+      "ownerName": "Mamta Devi Yadav",
+      "surveyNumber": "23/89",
+      "ulpin": "10081234967053",
+      "landAreaAcres": "2.80",
+      "village": "Makhdumpur",
+      "taluka": "Jehanabad",
+      "district": "Jehanabad",
+      "state": "Bihar",
+      "coordinates": [
+        25.1286,
+        84.9684
+      ],
+      "polygon": [
+        [
+          25.128122,
+          84.967872
+        ],
+        [
+          25.128122,
+          84.968928
+        ],
+        [
+          25.129078,
+          84.968928
+        ],
+        [
+          25.129078,
+          84.967872
+        ],
+        [
+          25.128122,
+          84.967872
+        ]
+      ],
+      "cropType": "Maize",
+      "surveyFormat": "khata_khesra",
+      "source": "Mock Demo Record (Bihar Bhumi format)"
+    },
+    {
+      "ownerName": "Satish Prasad Mandal",
+      "surveyNumber": "67/201",
+      "ulpin": "10063789245017",
+      "landAreaAcres": "4.50",
+      "village": "Kalyanpur",
+      "taluka": "Samastipur",
+      "district": "Samastipur",
+      "state": "Bihar",
+      "coordinates": [
+        25.8984,
+        85.8246
+      ],
+      "polygon": [
+        [
+          25.897794,
+          85.823926
+        ],
+        [
+          25.897794,
+          85.825274
+        ],
+        [
+          25.899006,
+          85.825274
+        ],
+        [
+          25.899006,
+          85.823926
+        ],
+        [
+          25.897794,
+          85.823926
+        ]
+      ],
+      "cropType": "Wheat",
+      "surveyFormat": "khata_khesra",
+      "source": "Mock Demo Record (Bihar Bhumi format)"
+    },
+    {
+      "ownerName": "Poonam Kumari Thakur",
+      "surveyNumber": "12/56",
+      "ulpin": "10057812346098",
+      "landAreaAcres": "2.20",
+      "village": "Jhanjharpur",
+      "taluka": "Madhubani",
+      "district": "Madhubani",
+      "state": "Bihar",
+      "coordinates": [
+        26.2648,
+        86.2684
+      ],
+      "polygon": [
+        [
+          26.264376,
+          86.267927
+        ],
+        [
+          26.264376,
+          86.268873
+        ],
+        [
+          26.265224,
+          86.268873
+        ],
+        [
+          26.265224,
+          86.267927
+        ],
+        [
+          26.264376,
+          86.267927
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khata_khesra",
+      "source": "Mock Demo Record (Bihar Bhumi format)"
+    }
+  ],
+  "odisha": [
+    {
+      "ownerName": "Pramod Kumar Nayak",
+      "surveyNumber": "78/34",
+      "ulpin": "21048923167054",
+      "landAreaAcres": "3.00",
+      "village": "Gangapada",
+      "taluka": "Jatni",
+      "district": "Khordha",
+      "state": "Odisha",
+      "coordinates": [
+        20.1486,
+        85.7024
+      ],
+      "polygon": [
+        [
+          20.148105,
+          85.701873
+        ],
+        [
+          20.148105,
+          85.702927
+        ],
+        [
+          20.149095,
+          85.702927
+        ],
+        [
+          20.149095,
+          85.701873
+        ],
+        [
+          20.148105,
+          85.701873
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khata_plot",
+      "source": "Mock Demo Record (Odisha Bhulekh format)"
+    },
+    {
+      "ownerName": "Sushma Rani Patra",
+      "surveyNumber": "112/67",
+      "ulpin": "21082345916073",
+      "landAreaAcres": "2.50",
+      "village": "Bhanjanagar",
+      "taluka": "Berhampur",
+      "district": "Ganjam",
+      "state": "Odisha",
+      "coordinates": [
+        19.4682,
+        84.5826
+      ],
+      "polygon": [
+        [
+          19.467748,
+          84.582121
+        ],
+        [
+          19.467748,
+          84.583079
+        ],
+        [
+          19.468652,
+          84.583079
+        ],
+        [
+          19.468652,
+          84.582121
+        ],
+        [
+          19.467748,
+          84.582121
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khata_plot",
+      "source": "Mock Demo Record (Odisha Bhulekh format)"
+    },
+    {
+      "ownerName": "Biswanath Sahu",
+      "surveyNumber": "45/23",
+      "ulpin": "21063178924058",
+      "landAreaAcres": "4.00",
+      "village": "Nilgiri",
+      "taluka": "Balasore",
+      "district": "Balasore",
+      "state": "Odisha",
+      "coordinates": [
+        21.4628,
+        86.7885
+      ],
+      "polygon": [
+        [
+          21.462229,
+          86.787886
+        ],
+        [
+          21.462229,
+          86.789114
+        ],
+        [
+          21.463371,
+          86.789114
+        ],
+        [
+          21.463371,
+          86.787886
+        ],
+        [
+          21.462229,
+          86.787886
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khata_plot",
+      "source": "Mock Demo Record (Odisha Bhulekh format)"
+    },
+    {
+      "ownerName": "Gitanjali Mohanty",
+      "surveyNumber": "89/45",
+      "ulpin": "21079812365041",
+      "landAreaAcres": "5.50",
+      "village": "Jujumura",
+      "taluka": "Sambalpur",
+      "district": "Sambalpur",
+      "state": "Odisha",
+      "coordinates": [
+        21.4784,
+        84.0926
+      ],
+      "polygon": [
+        [
+          21.47773,
+          84.09188
+        ],
+        [
+          21.47773,
+          84.09332
+        ],
+        [
+          21.47907,
+          84.09332
+        ],
+        [
+          21.47907,
+          84.09188
+        ],
+        [
+          21.47773,
+          84.09188
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khata_plot",
+      "source": "Mock Demo Record (Odisha Bhulekh format)"
+    }
+  ],
+  "telangana": [
+    {
+      "ownerName": "Ramulu Naik",
+      "surveyNumber": "156/2",
+      "ulpin": "36042189367054",
+      "landAreaAcres": "3.50",
+      "village": "Mamidipalli",
+      "taluka": "Shamshabad",
+      "district": "Rangareddy",
+      "state": "Telangana",
+      "coordinates": [
+        17.2386,
+        78.4024
+      ],
+      "polygon": [
+        [
+          17.238065,
+          78.40184
+        ],
+        [
+          17.238065,
+          78.40296
+        ],
+        [
+          17.239135,
+          78.40296
+        ],
+        [
+          17.239135,
+          78.40184
+        ],
+        [
+          17.238065,
+          78.40184
+        ]
+      ],
+      "cropType": "Cotton",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Dharani format)"
+    },
+    {
+      "ownerName": "Padma Reddy",
+      "surveyNumber": "89/1A",
+      "ulpin": "36081234578093",
+      "landAreaAcres": "4.20",
+      "village": "Miryalguda",
+      "taluka": "Nalgonda",
+      "district": "Nalgonda",
+      "state": "Telangana",
+      "coordinates": [
+        16.8724,
+        79.5682
+      ],
+      "polygon": [
+        [
+          16.871814,
+          79.567588
+        ],
+        [
+          16.871814,
+          79.568812
+        ],
+        [
+          16.872986,
+          79.568812
+        ],
+        [
+          16.872986,
+          79.567588
+        ],
+        [
+          16.871814,
+          79.567588
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Dharani format)"
+    },
+    {
+      "ownerName": "Venkateshwarlu Goud",
+      "surveyNumber": "234/3",
+      "ulpin": "36063789214057",
+      "landAreaAcres": "2.80",
+      "village": "Hasanparthy",
+      "taluka": "Hanamkonda",
+      "district": "Warangal",
+      "state": "Telangana",
+      "coordinates": [
+        18.0284,
+        79.5826
+      ],
+      "polygon": [
+        [
+          18.027922,
+          79.582097
+        ],
+        [
+          18.027922,
+          79.583103
+        ],
+        [
+          18.028878,
+          79.583103
+        ],
+        [
+          18.028878,
+          79.582097
+        ],
+        [
+          18.027922,
+          79.582097
+        ]
+      ],
+      "cropType": "Chilli",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Dharani format)"
+    },
+    {
+      "ownerName": "Sujatha Devi",
+      "surveyNumber": "67/2",
+      "ulpin": "36079812365048",
+      "landAreaAcres": "5.00",
+      "village": "Dichpally",
+      "taluka": "Nizamabad",
+      "district": "Nizamabad",
+      "state": "Telangana",
+      "coordinates": [
+        18.7124,
+        78.1286
+      ],
+      "polygon": [
+        [
+          18.711761,
+          78.127925
+        ],
+        [
+          18.711761,
+          78.129275
+        ],
+        [
+          18.713039,
+          78.129275
+        ],
+        [
+          18.713039,
+          78.127925
+        ],
+        [
+          18.711761,
+          78.127925
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Dharani format)"
+    }
+  ],
+  "andhra pradesh": [
+    {
+      "ownerName": "Satyanarayana Murthy",
+      "surveyNumber": "123/1",
+      "ulpin": "28041278963054",
+      "landAreaAcres": "4.00",
+      "village": "Pedanandipadu",
+      "taluka": "Guntur",
+      "district": "Guntur",
+      "state": "Andhra Pradesh",
+      "coordinates": [
+        16.2184,
+        80.4286
+      ],
+      "polygon": [
+        [
+          16.217829,
+          80.428005
+        ],
+        [
+          16.217829,
+          80.429195
+        ],
+        [
+          16.218971,
+          80.429195
+        ],
+        [
+          16.218971,
+          80.428005
+        ],
+        [
+          16.217829,
+          80.428005
+        ]
+      ],
+      "cropType": "Chilli",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Mee Bhoomi format)"
+    },
+    {
+      "ownerName": "Lakshmi Devi Kamma",
+      "surveyNumber": "78/2A",
+      "ulpin": "28082345917063",
+      "landAreaAcres": "3.50",
+      "village": "Darsi",
+      "taluka": "Ongole",
+      "district": "Prakasam",
+      "state": "Andhra Pradesh",
+      "coordinates": [
+        15.6684,
+        79.8782
+      ],
+      "polygon": [
+        [
+          15.667865,
+          79.877645
+        ],
+        [
+          15.667865,
+          79.878755
+        ],
+        [
+          15.668935,
+          79.878755
+        ],
+        [
+          15.668935,
+          79.877645
+        ],
+        [
+          15.667865,
+          79.877645
+        ]
+      ],
+      "cropType": "Cotton",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Mee Bhoomi format)"
+    },
+    {
+      "ownerName": "Ravi Teja Naidu",
+      "surveyNumber": "201/3",
+      "ulpin": "28063789124057",
+      "landAreaAcres": "5.00",
+      "village": "Muthukur",
+      "taluka": "Nellore",
+      "district": "Nellore",
+      "state": "Andhra Pradesh",
+      "coordinates": [
+        14.5126,
+        80.0482
+      ],
+      "polygon": [
+        [
+          14.511961,
+          80.04754
+        ],
+        [
+          14.511961,
+          80.04886
+        ],
+        [
+          14.513239,
+          80.04886
+        ],
+        [
+          14.513239,
+          80.04754
+        ],
+        [
+          14.511961,
+          80.04754
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Mee Bhoomi format)"
+    },
+    {
+      "ownerName": "Bharathi Raju",
+      "surveyNumber": "45/1B",
+      "ulpin": "28079812356041",
+      "landAreaAcres": "2.80",
+      "village": "Mandapeta",
+      "taluka": "Rajahmundry",
+      "district": "East Godavari",
+      "state": "Andhra Pradesh",
+      "coordinates": [
+        16.8624,
+        81.9286
+      ],
+      "polygon": [
+        [
+          16.861922,
+          81.9281
+        ],
+        [
+          16.861922,
+          81.9291
+        ],
+        [
+          16.862878,
+          81.9291
+        ],
+        [
+          16.862878,
+          81.9281
+        ],
+        [
+          16.861922,
+          81.9281
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "sy_no",
+      "source": "Mock Demo Record (Mee Bhoomi format)"
+    }
+  ],
+  "kerala": [
+    {
+      "ownerName": "Krishnan Nair",
+      "surveyNumber": "78/1A-2",
+      "ulpin": "32041789236054",
+      "landAreaAcres": "2.50",
+      "village": "Purakkad",
+      "taluka": "Ambalappuzha",
+      "district": "Alappuzha",
+      "state": "Kerala",
+      "coordinates": [
+        9.4486,
+        76.3428
+      ],
+      "polygon": [
+        [
+          9.448148,
+          76.342342
+        ],
+        [
+          9.448148,
+          76.343258
+        ],
+        [
+          9.449052,
+          76.343258
+        ],
+        [
+          9.449052,
+          76.342342
+        ],
+        [
+          9.448148,
+          76.342342
+        ]
+      ],
+      "cropType": "Coconut",
+      "surveyFormat": "sy_no_subdiv",
+      "source": "Mock Demo Record (e-Rekha format)"
+    },
+    {
+      "ownerName": "Meera Joseph",
+      "surveyNumber": "45/3B-1",
+      "ulpin": "32082345671093",
+      "landAreaAcres": "3.80",
+      "village": "Thirunelly",
+      "taluka": "Mananthavady",
+      "district": "Wayanad",
+      "state": "Kerala",
+      "coordinates": [
+        11.9084,
+        76.0486
+      ],
+      "polygon": [
+        [
+          11.907843,
+          76.048031
+        ],
+        [
+          11.907843,
+          76.049169
+        ],
+        [
+          11.908957,
+          76.049169
+        ],
+        [
+          11.908957,
+          76.048031
+        ],
+        [
+          11.907843,
+          76.048031
+        ]
+      ],
+      "cropType": "Coffee",
+      "surveyFormat": "sy_no_subdiv",
+      "source": "Mock Demo Record (e-Rekha format)"
+    },
+    {
+      "ownerName": "Suresh Menon",
+      "surveyNumber": "112/2A-4",
+      "ulpin": "32063178924057",
+      "landAreaAcres": "4.20",
+      "village": "Chittur",
+      "taluka": "Palakkad",
+      "district": "Palakkad",
+      "state": "Kerala",
+      "coordinates": [
+        10.6984,
+        76.7486
+      ],
+      "polygon": [
+        [
+          10.697814,
+          76.748004
+        ],
+        [
+          10.697814,
+          76.749196
+        ],
+        [
+          10.698986,
+          76.749196
+        ],
+        [
+          10.698986,
+          76.748004
+        ],
+        [
+          10.697814,
+          76.748004
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "sy_no_subdiv",
+      "source": "Mock Demo Record (e-Rekha format)"
+    }
+  ],
+  "chhattisgarh": [
+    {
+      "ownerName": "Ramesh Sahu",
+      "surveyNumber": "34/78",
+      "ulpin": "22041893267054",
+      "landAreaAcres": "4.50",
+      "village": "Kurud",
+      "taluka": "Dhamtari",
+      "district": "Dhamtari",
+      "state": "Chhattisgarh",
+      "coordinates": [
+        20.8324,
+        81.5326
+      ],
+      "polygon": [
+        [
+          20.831794,
+          81.531951
+        ],
+        [
+          20.831794,
+          81.533249
+        ],
+        [
+          20.833006,
+          81.533249
+        ],
+        [
+          20.833006,
+          81.531951
+        ],
+        [
+          20.831794,
+          81.531951
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khata_plot",
+      "source": "Mock Demo Record (Bhuiyan format)"
+    },
+    {
+      "ownerName": "Sarita Bai Yadav",
+      "surveyNumber": "67/123",
+      "ulpin": "22082367145093",
+      "landAreaAcres": "3.20",
+      "village": "Takhatpur",
+      "taluka": "Bilaspur",
+      "district": "Bilaspur",
+      "state": "Chhattisgarh",
+      "coordinates": [
+        22.2286,
+        82.1482
+      ],
+      "polygon": [
+        [
+          22.228089,
+          82.147648
+        ],
+        [
+          22.228089,
+          82.148752
+        ],
+        [
+          22.229111,
+          82.148752
+        ],
+        [
+          22.229111,
+          82.147648
+        ],
+        [
+          22.228089,
+          82.147648
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khata_plot",
+      "source": "Mock Demo Record (Bhuiyan format)"
+    },
+    {
+      "ownerName": "Devendra Patel",
+      "surveyNumber": "89/56",
+      "ulpin": "22063789124057",
+      "landAreaAcres": "5.80",
+      "village": "Dongargarh",
+      "taluka": "Rajnandgaon",
+      "district": "Rajnandgaon",
+      "state": "Chhattisgarh",
+      "coordinates": [
+        21.1886,
+        80.9684
+      ],
+      "polygon": [
+        [
+          21.187912,
+          80.967662
+        ],
+        [
+          21.187912,
+          80.969138
+        ],
+        [
+          21.189288,
+          80.969138
+        ],
+        [
+          21.189288,
+          80.967662
+        ],
+        [
+          21.187912,
+          80.967662
+        ]
+      ],
+      "cropType": "Soybean",
+      "surveyFormat": "khata_plot",
+      "source": "Mock Demo Record (Bhuiyan format)"
+    }
+  ],
+  "jharkhand": [
+    {
+      "ownerName": "Sunil Kumar Mahto",
+      "surveyNumber": "23/45",
+      "ulpin": "20041278936054",
+      "landAreaAcres": "3.00",
+      "village": "Bero",
+      "taluka": "Ranchi",
+      "district": "Ranchi",
+      "state": "Jharkhand",
+      "coordinates": [
+        23.3486,
+        85.1384
+      ],
+      "polygon": [
+        [
+          23.348105,
+          85.137861
+        ],
+        [
+          23.348105,
+          85.138939
+        ],
+        [
+          23.349095,
+          85.138939
+        ],
+        [
+          23.349095,
+          85.137861
+        ],
+        [
+          23.348105,
+          85.137861
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khata_plot",
+      "source": "Mock Demo Record (Jharbhoomi format)"
+    },
+    {
+      "ownerName": "Savitri Devi Munda",
+      "surveyNumber": "56/78",
+      "ulpin": "20082345671093",
+      "landAreaAcres": "2.50",
+      "village": "Goilkera",
+      "taluka": "Chaibasa",
+      "district": "West Singhbhum",
+      "state": "Jharkhand",
+      "coordinates": [
+        22.6184,
+        85.6326
+      ],
+      "polygon": [
+        [
+          22.617948,
+          85.632111
+        ],
+        [
+          22.617948,
+          85.633089
+        ],
+        [
+          22.618852,
+          85.633089
+        ],
+        [
+          22.618852,
+          85.632111
+        ],
+        [
+          22.617948,
+          85.632111
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "khata_plot",
+      "source": "Mock Demo Record (Jharbhoomi format)"
+    },
+    {
+      "ownerName": "Birsa Oraon",
+      "surveyNumber": "112/34",
+      "ulpin": "20063789124057",
+      "landAreaAcres": "4.00",
+      "village": "Kisko",
+      "taluka": "Lohardaga",
+      "district": "Lohardaga",
+      "state": "Jharkhand",
+      "coordinates": [
+        23.3526,
+        84.6784
+      ],
+      "polygon": [
+        [
+          23.352029,
+          84.677778
+        ],
+        [
+          23.352029,
+          84.679022
+        ],
+        [
+          23.353171,
+          84.679022
+        ],
+        [
+          23.353171,
+          84.677778
+        ],
+        [
+          23.352029,
+          84.677778
+        ]
+      ],
+      "cropType": "Maize",
+      "surveyFormat": "khata_plot",
+      "source": "Mock Demo Record (Jharbhoomi format)"
+    }
+  ],
+  "uttarakhand": [
+    {
+      "ownerName": "Mohan Singh Rawat",
+      "surveyNumber": "78/3",
+      "ulpin": "05041893267054",
+      "landAreaAcres": "2.00",
+      "village": "Agastyamuni",
+      "taluka": "Rudraprayag",
+      "district": "Rudraprayag",
+      "state": "Uttarakhand",
+      "coordinates": [
+        30.3926,
+        79.0324
+      ],
+      "polygon": [
+        [
+          30.392196,
+          79.031932
+        ],
+        [
+          30.392196,
+          79.032868
+        ],
+        [
+          30.393004,
+          79.032868
+        ],
+        [
+          30.393004,
+          79.031932
+        ],
+        [
+          30.392196,
+          79.031932
+        ]
+      ],
+      "cropType": "Wheat",
+      "surveyFormat": "gata",
+      "source": "Mock Demo Record (Uttarakhand Bhulekh format)"
+    },
+    {
+      "ownerName": "Kamla Devi Bisht",
+      "surveyNumber": "45/1",
+      "ulpin": "05082345671093",
+      "landAreaAcres": "1.80",
+      "village": "Dwarahat",
+      "taluka": "Almora",
+      "district": "Almora",
+      "state": "Uttarakhand",
+      "coordinates": [
+        29.7784,
+        79.4286
+      ],
+      "polygon": [
+        [
+          29.778017,
+          79.428158
+        ],
+        [
+          29.778017,
+          79.429042
+        ],
+        [
+          29.778783,
+          79.429042
+        ],
+        [
+          29.778783,
+          79.428158
+        ],
+        [
+          29.778017,
+          79.428158
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "gata",
+      "source": "Mock Demo Record (Uttarakhand Bhulekh format)"
+    },
+    {
+      "ownerName": "Rajendra Prasad Negi",
+      "surveyNumber": "112/2",
+      "ulpin": "05063789124057",
+      "landAreaAcres": "3.50",
+      "village": "Vikasnagar",
+      "taluka": "Dehradun",
+      "district": "Dehradun",
+      "state": "Uttarakhand",
+      "coordinates": [
+        30.4682,
+        77.7786
+      ],
+      "polygon": [
+        [
+          30.467665,
+          77.77798
+        ],
+        [
+          30.467665,
+          77.77922
+        ],
+        [
+          30.468735,
+          77.77922
+        ],
+        [
+          30.468735,
+          77.77798
+        ],
+        [
+          30.467665,
+          77.77798
+        ]
+      ],
+      "cropType": "Wheat",
+      "surveyFormat": "gata",
+      "source": "Mock Demo Record (Uttarakhand Bhulekh format)"
+    }
+  ],
+  "himachal pradesh": [
+    {
+      "ownerName": "Thakur Das Sharma",
+      "surveyNumber": "34/7",
+      "ulpin": "02041893267054",
+      "landAreaAcres": "2.50",
+      "village": "Naggar",
+      "taluka": "Kullu",
+      "district": "Kullu",
+      "state": "Himachal Pradesh",
+      "coordinates": [
+        32.0384,
+        77.1686
+      ],
+      "polygon": [
+        [
+          32.037948,
+          77.168067
+        ],
+        [
+          32.037948,
+          77.169133
+        ],
+        [
+          32.038852,
+          77.169133
+        ],
+        [
+          32.038852,
+          77.168067
+        ],
+        [
+          32.037948,
+          77.168067
+        ]
+      ],
+      "cropType": "Apple",
+      "surveyFormat": "khatauni_khasra",
+      "source": "Mock Demo Record (HimBhoomi format)"
+    },
+    {
+      "ownerName": "Asha Devi Thakur",
+      "surveyNumber": "89/2",
+      "ulpin": "02082345671093",
+      "landAreaAcres": "3.00",
+      "village": "Sundernagar",
+      "taluka": "Mandi",
+      "district": "Mandi",
+      "state": "Himachal Pradesh",
+      "coordinates": [
+        31.5286,
+        76.8984
+      ],
+      "polygon": [
+        [
+          31.528105,
+          76.897819
+        ],
+        [
+          31.528105,
+          76.898981
+        ],
+        [
+          31.529095,
+          76.898981
+        ],
+        [
+          31.529095,
+          76.897819
+        ],
+        [
+          31.528105,
+          76.897819
+        ]
+      ],
+      "cropType": "Wheat",
+      "surveyFormat": "khatauni_khasra",
+      "source": "Mock Demo Record (HimBhoomi format)"
+    },
+    {
+      "ownerName": "Kehar Singh Verma",
+      "surveyNumber": "156/1",
+      "ulpin": "02063789124057",
+      "landAreaAcres": "1.50",
+      "village": "Mashobra",
+      "taluka": "Shimla",
+      "district": "Shimla",
+      "state": "Himachal Pradesh",
+      "coordinates": [
+        31.1384,
+        77.2286
+      ],
+      "polygon": [
+        [
+          31.13805,
+          77.228191
+        ],
+        [
+          31.13805,
+          77.229009
+        ],
+        [
+          31.13875,
+          77.229009
+        ],
+        [
+          31.13875,
+          77.228191
+        ],
+        [
+          31.13805,
+          77.228191
+        ]
+      ],
+      "cropType": "Apple",
+      "surveyFormat": "khatauni_khasra",
+      "source": "Mock Demo Record (HimBhoomi format)"
+    }
+  ],
+  "assam": [
+    {
+      "ownerName": "Bhaskar Jyoti Borah",
+      "surveyNumber": "67/234",
+      "ulpin": "18041278936054",
+      "landAreaAcres": "4.00",
+      "village": "Mariani",
+      "taluka": "Jorhat",
+      "district": "Jorhat",
+      "state": "Assam",
+      "coordinates": [
+        26.6684,
+        94.3186
+      ],
+      "polygon": [
+        [
+          26.667829,
+          94.317961
+        ],
+        [
+          26.667829,
+          94.319239
+        ],
+        [
+          26.668971,
+          94.319239
+        ],
+        [
+          26.668971,
+          94.317961
+        ],
+        [
+          26.667829,
+          94.317961
+        ]
+      ],
+      "cropType": "Tea",
+      "surveyFormat": "dag_patta",
+      "source": "Mock Demo Record (Dharitree format)"
+    },
+    {
+      "ownerName": "Rina Begum",
+      "surveyNumber": "23/89",
+      "ulpin": "18082345671093",
+      "landAreaAcres": "3.50",
+      "village": "Raha",
+      "taluka": "Nagaon",
+      "district": "Nagaon",
+      "state": "Assam",
+      "coordinates": [
+        26.2386,
+        92.5284
+      ],
+      "polygon": [
+        [
+          26.238065,
+          92.527804
+        ],
+        [
+          26.238065,
+          92.528996
+        ],
+        [
+          26.239135,
+          92.528996
+        ],
+        [
+          26.239135,
+          92.527804
+        ],
+        [
+          26.238065,
+          92.527804
+        ]
+      ],
+      "cropType": "Jute",
+      "surveyFormat": "dag_patta",
+      "source": "Mock Demo Record (Dharitree format)"
+    },
+    {
+      "ownerName": "Dipak Kalita",
+      "surveyNumber": "112/45",
+      "ulpin": "18063789124057",
+      "landAreaAcres": "2.80",
+      "village": "Sarthebari",
+      "taluka": "Barpeta",
+      "district": "Barpeta",
+      "state": "Assam",
+      "coordinates": [
+        26.2586,
+        91.0084
+      ],
+      "polygon": [
+        [
+          26.258122,
+          91.007867
+        ],
+        [
+          26.258122,
+          91.008933
+        ],
+        [
+          26.259078,
+          91.008933
+        ],
+        [
+          26.259078,
+          91.007867
+        ],
+        [
+          26.258122,
+          91.007867
+        ]
+      ],
+      "cropType": "Paddy",
+      "surveyFormat": "dag_patta",
+      "source": "Mock Demo Record (Dharitree format)"
+    }
+  ]
+}
