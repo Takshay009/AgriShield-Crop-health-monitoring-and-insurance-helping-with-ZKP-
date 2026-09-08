@@ -459,26 +459,6 @@ export default function ReportIssuePage() {
                     <option value="mr">🇮🇳 Marathi (मराठी)</option>
                     <option value="en">🇬🇧 English</option>
                   </select>
-                  <Button
-                    type="button"
-                    onClick={handleSimulateBhashiniSTT}
-                    disabled={simulatingSTT}
-                    className="bg-gradient-to-r from-green-700 to-emerald-500 hover:from-green-800 hover:to-emerald-600 text-white rounded-xl px-6 py-3 text-base font-bold shadow-md transition-all duration-300 flex items-center gap-2"
-                  >
-                    {simulatingSTT ? (
-                      <>
-                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                        </svg>
-                        <span>Translating...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>{t.simulateBtn}</span>
-                      </>
-                    )}
-                  </Button>
                 </div>
               </div>
 

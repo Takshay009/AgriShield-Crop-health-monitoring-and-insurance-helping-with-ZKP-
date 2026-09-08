@@ -461,12 +461,21 @@ def create_claim(claim: schemas.ClaimCreate, db: Session = Depends(get_db), curr
     # Check eligibility threshold 0.6
     is_eligible = float(latest_metric.risk_probability) >= 0.6
 
+    # Flat insurance rate: INR 20,000 per hectare (default 1.0 ha if unstated)
+    try:
+        area_ha = float(db_farm.area_hectares) if db_farm.area_hectares else 1.0
+    except (ValueError, TypeError):
+        area_ha = 1.0
+    amount_inr = int(round(area_ha * 20000))
+
     new_claim = models.Claim(
         farm_id=claim.farm_id,
         user_id=current_user.id,
         metric_id=latest_metric.id,
         status="pending",
-        is_eligible=is_eligible
+        is_eligible=is_eligible,
+        amount=str(amount_inr),
+        payout_amount=None
     )
     db.add(new_claim)
     db.commit()
@@ -476,6 +485,34 @@ def create_claim(claim: schemas.ClaimCreate, db: Session = Depends(get_db), curr
 @app.get("/claims", response_model=list[schemas.ClaimResponse])
 def get_claims(db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
     return db.query(models.Claim).filter(models.Claim.user_id == current_user.id).order_by(models.Claim.created_at.desc()).all()
+
+@app.get("/claims/with-details", response_model=list[schemas.ClaimDetailResponse])
+def get_claims_with_details(db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
+    claims = db.query(models.Claim).filter(models.Claim.user_id == current_user.id).order_by(models.Claim.created_at.desc()).all()
+    results = []
+    for c in claims:
+        farm = db.query(models.Farm).filter(models.Farm.id == c.farm_id).first()
+        metric = db.query(models.FarmMetric).filter(models.FarmMetric.id == c.metric_id).first()
+        item = {
+            "id": c.id,
+            "farm_id": c.farm_id,
+            "user_id": c.user_id,
+            "metric_id": c.metric_id,
+            "status": c.status,
+            "is_eligible": c.is_eligible,
+            "proof_data": c.proof_data,
+            "tx_hash": c.tx_hash,
+            "amount": c.amount,
+            "payout_amount": c.payout_amount,
+            "created_at": c.created_at,
+            "farm_name": farm.name if farm else f"Farm #{c.farm_id}",
+            "farmer_name": current_user.name,
+            "farmer_email": current_user.email,
+            "risk_probability": metric.risk_probability if metric else None,
+            "ndvi_avg": metric.ndvi_avg if metric else None,
+        }
+        results.append(item)
+    return results
 
 @app.get("/claims/{id}", response_model=schemas.ClaimResponse)
 def get_claim(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
@@ -528,6 +565,35 @@ def log_blockchain(id: int, db: Session = Depends(get_db), current_user: models.
 def admin_get_claims(db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_admin_user)):
     return db.query(models.Claim).order_by(models.Claim.created_at.desc()).all()
 
+@app.get("/admin/claims/with-details", response_model=list[schemas.ClaimDetailResponse])
+def admin_get_claims_with_details(db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_admin_user)):
+    claims = db.query(models.Claim).order_by(models.Claim.created_at.desc()).all()
+    results = []
+    for c in claims:
+        farm = db.query(models.Farm).filter(models.Farm.id == c.farm_id).first()
+        metric = db.query(models.FarmMetric).filter(models.FarmMetric.id == c.metric_id).first()
+        farmer = db.query(models.User).filter(models.User.id == c.user_id).first()
+        item = {
+            "id": c.id,
+            "farm_id": c.farm_id,
+            "user_id": c.user_id,
+            "metric_id": c.metric_id,
+            "status": c.status,
+            "is_eligible": c.is_eligible,
+            "proof_data": c.proof_data,
+            "tx_hash": c.tx_hash,
+            "amount": c.amount,
+            "payout_amount": c.payout_amount,
+            "created_at": c.created_at,
+            "farm_name": farm.name if farm else f"Farm #{c.farm_id}",
+            "farmer_name": farmer.name if farmer else f"User #{c.user_id}",
+            "farmer_email": farmer.email if farmer else None,
+            "risk_probability": metric.risk_probability if metric else None,
+            "ndvi_avg": metric.ndvi_avg if metric else None,
+        }
+        results.append(item)
+    return results
+
 @app.get("/admin/claims/{id}", response_model=schemas.ClaimResponse)
 def admin_get_claim(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_admin_user)):
     db_claim = db.query(models.Claim).filter(models.Claim.id == id).first()
@@ -542,7 +608,12 @@ def admin_verify_claim(id: int, db: Session = Depends(get_db), current_user: mod
         raise HTTPException(status_code=404, detail="Claim or proof not found")
     
     is_valid = services.verify_zk_proof(db_claim.id, db_claim.proof_data)
-    return {"is_valid": is_valid}
+    return {
+        "is_valid": is_valid,
+        "circuit": "risk_score >= 60 (groth16/bn128)",
+        "threshold": "60% climate risk trigger",
+        "verified_at": datetime.utcnow().isoformat()
+    }
 
 @app.post("/admin/claims/{id}/approve", response_model=schemas.ClaimResponse)
 def admin_approve_claim(id: int, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_admin_user)):
@@ -558,6 +629,7 @@ def admin_approve_claim(id: int, db: Session = Depends(get_db), current_user: mo
     if not services.verify_zk_proof(db_claim.id, db_claim.proof_data):
         raise HTTPException(status_code=400, detail="ZK proof invalid")
     db_claim.status = "approved"
+    db_claim.payout_amount = db_claim.amount or "20000"
     db.commit()
     db.refresh(db_claim)
     return db_claim
@@ -568,6 +640,7 @@ def admin_reject_claim(id: int, db: Session = Depends(get_db), current_user: mod
     if not db_claim:
         raise HTTPException(status_code=404, detail="Claim not found")
     db_claim.status = "rejected"
+    db_claim.payout_amount = None
     db.commit()
     db.refresh(db_claim)
     return db_claim
@@ -605,6 +678,79 @@ def insurance_eligibility(farm_id: int, db: Session = Depends(get_db), current_u
         raise HTTPException(status_code=400, detail="No metrics yet")
     risk = float(m.risk_probability)
     return {"farm_id": farm_id, "risk_probability": risk, "threshold": 0.6, "eligible": risk >= 0.6, "metric_id": m.id}
+
+@app.post("/api/demo/full-claim", tags=["Demo"])
+def demo_full_claim(db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
+    """One-click 30-second judge demo flow: creates farm metric -> creates claim -> generates ZK proof -> logs on-chain."""
+    if os.getenv("ENV") == "prod":
+        raise HTTPException(status_code=403, detail="Demo endpoint disabled in prod")
+
+    # Find or create a demo farm
+    db_farm = db.query(models.Farm).filter(models.Farm.user_id == current_user.id).first()
+    if not db_farm:
+        db_farm = models.Farm(
+            user_id=current_user.id,
+            name="Demo Punjab Wheat Farm",
+            lat="30.9010",
+            lng="75.8573",
+            area_hectares="2.5",
+            crop_type="Wheat"
+        )
+        db.add(db_farm)
+        db.commit()
+        db.refresh(db_farm)
+
+    # 1. High risk metric (78%)
+    demo_metric = models.FarmMetric(
+        farm_id=db_farm.id,
+        ndvi_avg="0.22",
+        rainfall_mm="4.2",
+        temp_c="39.5",
+        humidity="30",
+        risk_level="Critical Drought",
+        risk_probability="0.78",
+        source="demo_simulation"
+    )
+    db.add(demo_metric)
+    db.commit()
+    db.refresh(demo_metric)
+
+    # 2. Compute claim amount (2.5 ha * 20000 = 50,000 INR)
+    amount_inr = int(round(float(db_farm.area_hectares or 1.0) * 20000))
+
+    # 3. Create claim
+    new_claim = models.Claim(
+        farm_id=db_farm.id,
+        user_id=current_user.id,
+        metric_id=demo_metric.id,
+        status="pending",
+        is_eligible=True,
+        amount=str(amount_inr),
+        payout_amount=None
+    )
+    db.add(new_claim)
+    db.commit()
+    db.refresh(new_claim)
+
+    # 4. Generate ZK Proof
+    proof_json = services.generate_zk_proof(new_claim.id, 0.78)
+    new_claim.proof_data = proof_json
+
+    # 5. Log to blockchain
+    tx_hash = services.log_to_blockchain(new_claim.id, proof_json)
+    new_claim.tx_hash = tx_hash
+    db.commit()
+    db.refresh(new_claim)
+
+    return {
+        "status": "success",
+        "message": "30-second judge demo flow executed successfully",
+        "farm_id": db_farm.id,
+        "claim_id": new_claim.id,
+        "amount": new_claim.amount,
+        "tx_hash": new_claim.tx_hash,
+        "zk_proof_generated": True
+    }
 
 
 

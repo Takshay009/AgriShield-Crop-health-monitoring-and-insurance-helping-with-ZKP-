@@ -194,20 +194,34 @@ export default function RecommendedCropsPage() {
     }
   };
 
-  const handleSatelliteSync = () => {
+  const handleSatelliteSync = async () => {
     if (!lat || !lng) {
       setError("Please select a farm or enter coordinates first to sync satellite telemetry.");
       return;
     }
     setSyncingSatellite(true);
     setError("");
-    
-    setTimeout(() => {
+
+    try {
+      const apiBase = await getApiBase();
+      const res = await authFetch(`${apiBase}/api/water-risk/groundwater?lat=${lat}&lng=${lng}`);
+      if (res.ok) {
+        const gw = await res.json();
+        if (gw.depth_m) setGroundwaterDepth(gw.depth_m.toString());
+        if (gw.soil_type) setSoilType(gw.soil_type);
+        setPh("6.8");
+      } else {
+        setSoilType("loamy");
+        setPh("6.8");
+        setGroundwaterDepth("12.5");
+      }
+    } catch {
       setSoilType("loamy");
       setPh("6.8");
       setGroundwaterDepth("12.5");
+    } finally {
       setSyncingSatellite(false);
-    }, 1500);
+    }
   };
 
   const handleSubmit = async () => {

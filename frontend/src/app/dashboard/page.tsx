@@ -16,8 +16,12 @@ import {
   Plus,
   MapPin,
   ChevronRight,
-  FileCheck
+  FileCheck,
+  IndianRupee,
+  Zap,
+  Languages
 } from "lucide-react";
+import { TRANSLATIONS, SupportedLang } from "@/lib/translations";
 
 interface Farm {
   id: number;
@@ -30,6 +34,21 @@ export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<{name: string, email: string, role?: string} | null>(null);
   const [farms, setFarms] = useState<Farm[]>([]);
+  const [claims, setClaims] = useState<any[]>([]);
+  const [highRiskCount, setHighRiskCount] = useState<number>(0);
+  const [lang, setLang] = useState<SupportedLang>("en");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("farmerpulse_lang") as SupportedLang;
+    if (saved && TRANSLATIONS[saved]) setLang(saved);
+  }, []);
+
+  const handleLangChange = (newLang: SupportedLang) => {
+    setLang(newLang);
+    localStorage.setItem("farmerpulse_lang", newLang);
+  };
+
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
@@ -71,7 +90,31 @@ export default function DashboardPage() {
 
       authFetch(`${apiBase}/farms`)
       .then(res => { if (!res.ok) return []; return res.json() })
-      .then(data => { if (!cancelled) setFarms(data) })
+      .then(async (data: Farm[]) => {
+        if (cancelled) return;
+        setFarms(data);
+        // Check eligibility for each farm to compute high-risk count
+        try {
+          let count = 0;
+          await Promise.all(
+            data.map(async (f) => {
+              const elRes = await authFetch(`${apiBase}/api/insurance/eligibility/${f.id}`);
+              if (elRes.ok) {
+                const elData = await elRes.json();
+                if (elData.is_eligible) count++;
+              }
+            })
+          );
+          if (!cancelled) setHighRiskCount(count);
+        } catch {
+          // ignore error
+        }
+      })
+      .catch(() => {});
+
+      authFetch(`${apiBase}/claims`)
+      .then(res => { if (!res.ok) return []; return res.json() })
+      .then(data => { if (!cancelled) setClaims(data) })
       .catch(() => {});
     })();
     return () => { cancelled = true };
@@ -109,7 +152,22 @@ export default function DashboardPage() {
             <Image src="/logo.png" alt="FarmerPulse Logo" width={40} height={40} className="object-contain drop-shadow-sm group-hover:scale-105 transition-transform" />
             <span className="text-2xl font-bold font-heading text-[#00351f]">FarmerPulse</span>
           </Link>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4 md:gap-6">
+            {/* Language Selector */}
+            <div className="flex items-center gap-1.5 bg-gray-100/90 border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#00351f]">
+              <Languages className="w-3.5 h-3.5 text-[#0f4d32]" />
+              <select
+                value={lang}
+                onChange={(e) => handleLangChange(e.target.value as SupportedLang)}
+                className="bg-transparent focus:outline-none cursor-pointer font-bold"
+              >
+                <option value="en">English</option>
+                <option value="hi">हिंदी (Hindi)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="mr">मराठी (Marathi)</option>
+              </select>
+            </div>
+
             <div className="flex items-center gap-3 hidden sm:flex">
               <div className="text-right">
                 <p className="text-sm font-bold text-[#00351f]">{user.name}</p>
@@ -119,7 +177,7 @@ export default function DashboardPage() {
                 {user.name.charAt(0).toUpperCase()}
               </div>
             </div>
-            <div className="h-8 w-px bg-[rgba(192,201,192,0.5)] mx-2 hidden sm:block"></div>
+            <div className="h-8 w-px bg-[rgba(192,201,192,0.5)] mx-1 hidden sm:block"></div>
             <Button 
               variant="ghost" 
               className="text-[#404943] hover:text-[#ba1a1a] hover:bg-[#ffdad6]/50 transition-colors gap-2" 
@@ -143,12 +201,95 @@ export default function DashboardPage() {
             </h1>
             <p className="text-[#404943] text-base">Here is what is happening with your farms today.</p>
           </div>
-          <Link href="/farms/new">
-            <Button className="bg-[#0f4d32] hover:bg-[#00351f] text-white rounded-lg shadow-sm gap-2 px-6 py-5">
-              <Plus size={18} />
-              Register New Farm
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              onClick={async () => {
+                const apiBase = await getApiBase();
+                try {
+                  const res = await authFetch(`${apiBase}/api/demo/full-claim`, { method: "POST" });
+                  if (res.ok) {
+                    const data = await res.json();
+                    router.push(`/claims/${data.claim_id}`);
+                  } else {
+                    alert("Demo flow only available in development mode.");
+                  }
+                } catch (e) {
+                  console.error(e);
+                }
+              }}
+              className="bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-800 hover:to-indigo-700 text-white rounded-lg shadow-sm gap-2 px-4 py-5 font-bold border-0"
+              title="Creates 78% drought risk -> Claim -> ZK Proof -> On-chain hash in 1 click"
+            >
+              <Zap size={18} />
+              {t.runDemo}
             </Button>
-          </Link>
+            <Link href="/claims">
+              <Button variant="outline" className="rounded-lg border-[#c0c9c0] text-[#0f4d32] hover:bg-[#f0f9f4] gap-2 px-4 py-5 font-bold">
+                <FileCheck size={18} />
+                {t.viewClaims} ({claims.length})
+              </Button>
+            </Link>
+            <Link href="/farms/new">
+              <Button className="bg-[#0f4d32] hover:bg-[#00351f] text-white rounded-lg shadow-sm gap-2 px-5 py-5">
+                <Plus size={18} />
+                {t.registerFarm}
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        {/* Dashboard 4-Stats Strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="bg-white/90 backdrop-blur-md rounded-2xl p-5 border border-[rgba(192,201,192,0.4)] shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#64748b]">{t.totalFarms}</span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#0f4d32] flex items-center justify-center">
+                <Sprout size={18} />
+              </div>
+            </div>
+            <p className="text-2xl md:text-3xl font-black text-[#00351f] mt-2 font-heading">{farms.length}</p>
+            <p className="text-[11px] text-[#64748b] mt-0.5">Monitored by satellite</p>
+          </div>
+
+          <div className="bg-white/90 backdrop-blur-md rounded-2xl p-5 border border-[rgba(192,201,192,0.4)] shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#64748b]">{t.activeClaims}</span>
+              <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <ShieldCheck size={18} />
+              </div>
+            </div>
+            <p className="text-2xl md:text-3xl font-black text-amber-800 mt-2 font-heading">
+              {claims.filter((c) => c.status === "pending").length}
+            </p>
+            <p className="text-[11px] text-[#64748b] mt-0.5">{claims.length} total submitted</p>
+          </div>
+
+          <div className="bg-white/90 backdrop-blur-md rounded-2xl p-5 border border-[rgba(192,201,192,0.4)] shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#64748b]">{t.pendingPayout}</span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center">
+                <IndianRupee size={18} />
+              </div>
+            </div>
+            <p className="text-2xl md:text-3xl font-black text-[#0f4d32] mt-2 font-heading">
+              ₹{claims
+                .filter((c) => c.status === "pending" || c.status === "approved")
+                .reduce((sum, c) => sum + Number(c.payout_amount || c.amount || 20000), 0)
+                .toLocaleString("en-IN")}
+            </p>
+            <p className="text-[11px] text-[#64748b] mt-0.5">Parametric coverage sum</p>
+          </div>
+
+          <div className="bg-white/90 backdrop-blur-md rounded-2xl p-5 border border-[rgba(192,201,192,0.4)] shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#64748b]">{t.highRiskFarms}</span>
+              <div className="w-8 h-8 rounded-xl bg-red-50 text-red-700 flex items-center justify-center">
+                <AlertTriangle size={18} />
+              </div>
+            </div>
+            <p className="text-2xl md:text-3xl font-black text-red-800 mt-2 font-heading">{highRiskCount}</p>
+            <p className="text-[11px] text-[#64748b] mt-0.5">Risk &ge; 60% eligible for trigger</p>
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">

@@ -18,13 +18,19 @@ import {
   ExternalLink,
   RefreshCw
 } from "lucide-react";
+import { ClaimTimeline } from "@/components/ClaimTimeline";
 
 export default function AdminClaimReviewPage() {
   const params = useParams();
   const router = useRouter();
   const [claim, setClaim] = useState<any>(null);
   const [verifying, setVerifying] = useState(false);
-  const [verificationResult, setVerificationResult] = useState<boolean | null>(null);
+  const [verificationResult, setVerificationResult] = useState<{
+    is_valid: boolean;
+    circuit?: string;
+    threshold?: string;
+    verified_at?: string;
+  } | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
@@ -59,10 +65,10 @@ export default function AdminClaimReviewPage() {
         method: "POST",
       });
       const data = await res.json();
-      setVerificationResult(data.is_valid);
+      setVerificationResult(data);
     } catch (err) {
       console.error(err);
-      setVerificationResult(false);
+      setVerificationResult({ is_valid: false });
     }
     setVerifying(false);
   };
@@ -162,8 +168,23 @@ export default function AdminClaimReviewPage() {
                 {claim.is_eligible ? "Eligible (>60% Risk)" : "Ineligible (<60%)"}
               </p>
             </div>
+            <div className="px-4 py-2.5 rounded-2xl bg-emerald-900 text-white text-center shadow-xs">
+              <p className="text-[10px] uppercase font-bold text-emerald-200">
+                {claim.status === "approved" ? "Payout Amount" : "Claim Cover"}
+              </p>
+              <p className="text-sm font-extrabold">
+                ₹{Number(claim.payout_amount || claim.amount || 20000).toLocaleString("en-IN")}
+              </p>
+            </div>
           </div>
         </div>
+
+        {/* Claim Lifecycle Timeline */}
+        <ClaimTimeline
+          status={claim.status}
+          hasProof={Boolean(claim.proof_data)}
+          hasTx={Boolean(claim.tx_hash)}
+        />
 
         {/* Details and ZKP Verification Grid */}
         <div className="grid gap-6 md:grid-cols-2">
@@ -197,8 +218,26 @@ export default function AdminClaimReviewPage() {
                 </p>
               </div>
 
-              <div className="p-3.5 bg-gray-50/80 rounded-2xl border border-gray-100">
-                <p className="text-[11px] font-medium text-gray-500">On-Chain Transaction Log</p>
+              <div className="p-3.5 bg-gray-50/80 rounded-2xl border border-gray-100 space-y-1">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-medium text-gray-500">On-Chain Transaction Log</p>
+                  {claim.tx_hash && (
+                    claim.tx_hash.startsWith("0xmock") ? (
+                      <span className="text-[10px] font-bold uppercase tracking-wider bg-gray-200 text-gray-700 px-2 py-0.5 rounded">
+                        Mock (Local Dev)
+                      </span>
+                    ) : (
+                      <a
+                        href={`https://amoy.polygonscan.com/tx/${claim.tx_hash}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-[11px] font-bold text-emerald-800 hover:underline"
+                      >
+                        Polygonscan <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )
+                  )}
+                </div>
                 {claim.tx_hash ? (
                   <p className="font-mono text-[11px] text-emerald-800 break-all bg-emerald-50/60 p-2 rounded-xl border border-emerald-200/50 mt-1">
                     {claim.tx_hash}
@@ -256,22 +295,42 @@ export default function AdminClaimReviewPage() {
 
                     {verificationResult !== null && (
                       <div
-                        className={`p-4 rounded-2xl border text-xs font-semibold flex items-center gap-3 ${
-                          verificationResult
-                            ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                        className={`p-4 rounded-2xl border text-xs font-semibold space-y-2 ${
+                          verificationResult.is_valid
+                            ? "bg-emerald-50 border-emerald-200 text-emerald-950"
                             : "bg-red-50 border-red-200 text-red-900"
                         }`}
                       >
-                        {verificationResult ? (
-                          <>
-                            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                            <span>✓ Cryptographic proof valid. Risk parameters meet parametric trigger.</span>
-                          </>
-                        ) : (
-                          <>
-                            <XCircle className="w-5 h-5 text-red-600 shrink-0" />
-                            <span>✗ Proof verification failed. Cryptographic signature invalid.</span>
-                          </>
+                        <div className="flex items-center gap-2 font-bold text-sm">
+                          {verificationResult.is_valid ? (
+                            <>
+                              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                              <span>Cryptographic Proof Verified & Valid</span>
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="w-5 h-5 text-red-600 shrink-0" />
+                              <span>Proof Verification Failed</span>
+                            </>
+                          )}
+                        </div>
+
+                        {verificationResult.is_valid && (
+                          <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[11px] text-emerald-800">
+                            <div className="bg-white/70 p-2 rounded-xl border border-emerald-200/60">
+                              <span className="font-sans font-bold text-gray-500 block text-[10px]">CIRCUIT</span>
+                              {verificationResult.circuit || "risk_score >= 60 (groth16/bn128)"}
+                            </div>
+                            <div className="bg-white/70 p-2 rounded-xl border border-emerald-200/60">
+                              <span className="font-sans font-bold text-gray-500 block text-[10px]">CONDITION</span>
+                              {verificationResult.threshold || "60% climate risk trigger"}
+                            </div>
+                          </div>
+                        )}
+                        {verificationResult.verified_at && (
+                          <p className="text-[10px] text-gray-500 font-sans">
+                            Verified at: {new Date(verificationResult.verified_at).toLocaleTimeString()} UTC
+                          </p>
                         )}
                       </div>
                     )}

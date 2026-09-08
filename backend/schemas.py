@@ -84,7 +84,16 @@ class ClaimResponse(BaseModel):
     is_eligible: bool
     proof_data: str | None
     tx_hash: str | None
+    amount: str | None = None
+    payout_amount: str | None = None
     created_at: datetime
 
     class Config:
         from_attributes = True
+
+class ClaimDetailResponse(ClaimResponse):
+    farm_name: str | None = None
+    farmer_name: str | None = None
+    farmer_email: str | None = None
+    risk_probability: str | None = None
+    ndvi_avg: str | None = None

@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import dynamic from "next/dynamic";
 import MetricsChart from "@/components/MetricsChart";
 import { getApiBase, getErrorMessage , authFetch} from "@/lib/api";
-import { Map, Leaf, Trash2, Edit3, RefreshCw, AlertTriangle, ShieldCheck, ArrowLeft, Medal, Activity, MapPin, Droplets, Thermometer, CloudRain, ShieldAlert } from "lucide-react";
+import { Map, Leaf, Trash2, Edit3, RefreshCw, AlertTriangle, ShieldCheck, ArrowLeft, Medal, Activity, MapPin, Droplets, Thermometer, CloudRain, ShieldAlert, Zap, X } from "lucide-react";
 
 const FarmMap = dynamic(() => import("@/components/FarmMap"), { ssr: false });
 
@@ -40,28 +40,64 @@ export default function FarmDetailPage() {
   const [savingEdit, setSavingEdit] = useState(false);
   const [resolvedBase, setResolvedBase] = useState("");
 
+  const [eligibilityData, setEligibilityData] = useState<{ eligible: boolean; risk_probability: number } | null>(null);
+  const [showToast, setShowToast] = useState(false);
+
   useEffect(() => {
     getApiBase().then(setResolvedBase);
   }, []);
 
+  const checkEligibility = async (apiBase: string) => {
+    try {
+      const res = await authFetch(`${apiBase}/api/insurance/eligibility/${params.id}`);
+      if (res.ok) {
+        const data = await res.json();
+        setEligibilityData(data);
+        if (data.eligible) {
+          setShowToast(true);
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       const apiBase = await getApiBase();
+      if (cancelled) return;
       authFetch(`${apiBase}/farms/${params.id}`)
       .then(res => {
         if (!res.ok) throw new Error("Not found");
         return res.json();
       })
       .then(data => {
+        if (cancelled) return;
         data.points = data.boundary_geojson ? JSON.parse(data.boundary_geojson) : [];
         setFarm(data);
         setEditName(data.name || "");
         setEditArea(data.area_hectares || "");
         setEditPoints(data.points || []);
         fetchMetricsWithBase(apiBase);
+        checkEligibility(apiBase);
       })
-      .catch(() => router.push("/login"));
+      .catch(() => { if (!cancelled) router.push("/login"); });
     })();
+
+    // Polling interval every 12 seconds
+    const interval = setInterval(async () => {
+      const apiBase = await getApiBase();
+      if (!cancelled) {
+        fetchMetricsWithBase(apiBase);
+        checkEligibility(apiBase);
+      }
+    }, 12000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [params.id, router]);
 
   const handleSaveEdit = async () => {
@@ -125,7 +161,10 @@ export default function FarmDetailPage() {
       const res = await authFetch(url, {
         method: "POST"
       });
-      if (res.ok) await fetchMetrics();
+      if (res.ok) {
+        await fetchMetrics();
+        await checkEligibility(apiBase);
+      }
     } catch (err) {
       console.error(err);
     }
@@ -193,7 +232,7 @@ export default function FarmDetailPage() {
               <ArrowLeft className="w-4 h-4 mr-1.5" /> Dashboard
             </Button>
             <Button variant="outline" className="rounded-xl border-[#c0c9c0] text-[#0f4d32] hover:bg-[#f0f9f4] font-bold shadow-sm" onClick={() => router.push("/claims")}>
-              <ShieldCheck className="w-4 h-4 mr-1.5" /> My Claims
+              <ShieldCheck className="w-4 h-4 mr-1.5" /> All Claims
             </Button>
           </div>
           <div>
@@ -208,6 +247,45 @@ export default function FarmDetailPage() {
             )}
           </div>
         </div>
+
+        {/* Sticky Live Eligibility & High-Risk Alert Toast */}
+        {showToast && eligibilityData?.eligible && (
+          <div className="bg-gradient-to-r from-red-600 via-amber-600 to-red-700 text-white p-4 md:p-5 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 border border-red-400 animate-in slide-in-from-top-3 duration-300">
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-6 h-6 text-white animate-bounce" />
+              </div>
+              <div>
+                <p className="font-extrabold text-sm md:text-base tracking-wide flex items-center gap-2">
+                  <span>CRITICAL PARAMETRIC DROUGHT DETECTED</span>
+                  <span className="bg-black/30 text-amber-200 text-xs px-2 py-0.5 rounded-full font-mono font-bold">
+                    Risk {Math.round(eligibilityData.risk_probability * 100)}% &ge; 60%
+                  </span>
+                </p>
+                <p className="text-xs text-red-100 mt-0.5">
+                  Scientific vegetation stress threshold breached. This farm is eligible for instant automated ZKP claim settlement.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto justify-end">
+              <Button
+                onClick={handleSubmitClaim}
+                className="bg-white text-red-900 hover:bg-amber-100 font-black rounded-2xl px-5 py-2.5 text-xs shadow-lg flex items-center gap-1.5 border-0"
+              >
+                <Zap className="w-4 h-4 text-amber-600" />
+                ⚡ File Instant ZKP Claim
+              </Button>
+              <button
+                onClick={() => setShowToast(false)}
+                className="text-white/80 hover:text-white p-2 rounded-xl hover:bg-white/10 transition-colors"
+                title="Dismiss Alert"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {isEditing && (
           <div className="fixed inset-0 z-[5000] bg-[#00351f]/80 backdrop-blur-sm flex items-center justify-center p-4 md:p-8 animate-in fade-in duration-300">
